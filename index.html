@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온에어킷 (ONAIRKIT) — 스트리머용 무료 OBS 채팅 CSS & 위젯 스튜디오</title>
+  <meta name="description" content="치지직·SOOP·유튜브 스트리머를 위한 무료 OBS 채팅창 CSS 생성기 및 방송 대기 타이머·공지 바·목표 게이지 위젯 스튜디오. 설치 없이 10초 만에 복붙 적용!" />
+
+  <!-- Open Graph (SNS·디스코드·카카오톡 공유 썸네일 정보) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="온에어킷 (ONAIRKIT) — 무료 OBS 채팅 CSS & 위젯 스튜디오" />
+  <meta property="og:description" content="코딩 몰라도 10초 완성! 치지직 채팅창 테마부터 대기 타이머·공지 바·목표 게이지까지 0원으로 바로 적용하세요." />
+  <meta name="theme-color" content="#0b0e14" />
+
+  <!-- OBS 단독 렌더링 모드(?obs=1) 즉시 감지 — 화면 깜빡임 방지 -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('obs') === '1') {
+          document.documentElement.classList.add('obs-render-mode');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- 한국어 웹폰트 로드 (Pretendard + Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard Variable', 'Pretendard', 'Inter', 'Noto Sans KR', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b0e14',
+              surface: '#141923',
+              elevated: '#1b2230',
+              border: '#232b3a',
+              mint: '#00ffa3',
+              violet: '#7c5cff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       기본 스튜디오 테마 및 스크롤바·인터랙션 유틸리티
+    ========================================================= */
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #0b0e14;
+      color: #e6edf7;
+      font-family: 'Pretendard Variable', 'Pretendard', 'Inter', 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* OBS 브라우저 소스 단독 모드 (?obs=1) */
+    html.obs-render-mode,
+    html.obs-render-mode body {
+      background: transparent !important;
+      background-color: transparent !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+    }
+    html.obs-render-mode #studio-shell {
+      display: none !important;
+    }
+    html.obs-render-mode #obs-standalone-root {
+      display: flex !important;
+    }
+
+    /* 커스텀 다크 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283244;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a4760;
+    }
+
+    /* 레인지 슬라이더 스타일 */
+    input[type="range"].studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #232b3a;
+      outline: none;
+    }
+    input[type="range"].studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #00ffa3;
+      border: 2px solid #0b0e14;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 255, 163, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].studio-range::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].studio-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #00ffa3;
+      border: 2px solid #0b0e14;
+      cursor: pointer;
+    }
+
+    /* 컬러 피커 깔끔하게 정리 */
+    input[type="color"].studio-color {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"].studio-color::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].studio-color::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+    }
+
+    /* 미리보기 배경 패턴 4종 */
+    .stage-bg-dark-game {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(124, 92, 255, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(0, 255, 163, 0.16), transparent 45%),
+        linear-gradient(135deg, #0a0d16 0%, #141a2b 50%, #0c101b 100%);
+    }
+    .stage-bg-light {
+      background:
+        radial-gradient(circle at 25% 20%, rgba(124, 92, 255, 0.12), transparent 50%),
+        linear-gradient(135deg, #f2f5fb 0%, #e4eaf5 100%);
+    }
+    .stage-bg-chromakey {
+      background-color: #00b140;
+    }
+    .stage-bg-checker {
+      background-color: #1c222e;
+      background-image:
+        linear-gradient(45deg, #273041 25%, transparent 25%),
+        linear-gradient(-45deg, #273041 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #273041 75%),
+        linear-gradient(-45deg, transparent 75%, #273041 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+    }
+
+    /* =========================================================
+       채팅 및 위젯 애니메이션 Keyframes
+    ========================================================= */
+    @keyframes onairChatIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .chat-anim-enter {
+      animation: onairChatIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes holoBorderShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .preset-pro-hologram-msg {
+      position: relative;
+      background-clip: padding-box;
+      border: 1.5px solid transparent !important;
+      box-shadow: 0 8px 24px rgba(124, 92, 255, 0.22), inset 0 0 16px rgba(0, 255, 163, 0.08);
+    }
+    .preset-pro-hologram-msg::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      z-index: -1;
+      border-radius: inherit;
+      background: linear-gradient(120deg, #00ffa3, #7c5cff, #ff6bcb, #38bdf8, #00ffa3);
+      background-size: 300% 300%;
+      animation: holoBorderShift 5s ease infinite;
+      opacity: 0.9;
+    }
+
+    /* 공지 티커 바 마키 애니메이션 */
+    @keyframes onairMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: onairMarquee var(--marquee-duration, 20s) linear infinite;
+    }
+
+    /* 목표 게이지 시머 효과 */
+    @keyframes onairShimmer {
+      0% { transform: translateX(-100%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    .goal-shimmer-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .goal-shimmer-bar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: onairShimmer 2.4s ease-in-out infinite;
+    }
+
+    /* 미세 펄스 도트 */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .live-dot {
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    /* 코드 블러 (PRO 잠금용) */
+    .pro-code-blur {
+      filter: blur(5.5px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.48;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b0e14] text-slate-100 antialiased selection:bg-[#00ffa3]/25 selection:text-[#00ffa3]">
+
+  <!-- =====================================================================
+       [1] OBS 단독 렌더링 컨테이너 (?obs=1 접속 시 이 영역만 투명 배경으로 표시)
+  ====================================================================== -->
+  <div id="obs-standalone-root" class="hidden w-screen h-screen items-center justify-center p-4 bg-transparent"></div>
+
+  <!-- =====================================================================
+       [2] 메인 스튜디오 UI 셸
+  ====================================================================== -->
+  <div id="studio-shell" class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 네비게이션 -->
+    <header class="sticky top-0 z-40 border-b border-[#232b3a] bg-[#0b0e14]/90 backdrop-blur-xl">
+      <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+        <!-- 브랜드 로고 -->
+        <a href="./" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#00ffa3]/20 to-[#7c5cff]/25 border border-[#00ffa3]/35 shadow-[0_0_20px_rgba(0,255,163,0.18)]">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00ffa3] live-dot shadow-[0_0_12px_#00ffa3]"></span>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-extrabold tracking-tight text-white group-hover:text-[#00ffa3] transition-colors">온에어킷</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>
+            </div>
+            <p class="text-[11px] font-medium tracking-[0.14em] text-slate-400">ONAIRKIT</p>
+          </div>
+        </a>
+
+        <!-- 중앙 2-탭 스위처 -->
+        <nav aria-label="스튜디오 기능 전환" class="order-3 md:order-2 w-full md:w-auto flex items-center p-1 rounded-2xl bg-[#141923] border border-[#232b3a]">
+          <button id="tab-btn-chat" type="button" onclick="switchMainTab('chat')"
+            class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+            <span>채팅 CSS 생성기</span>
+          </button>
+          <button id="tab-btn-widget" type="button" onclick="switchMainTab('widget')"
+            class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>OBS 위젯 생성기</span>
+          </button>
+        </nav>
+
+        <!-- 우측 수익화 CTA 버튼 -->
+        <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
+          class="order-2 md:order-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8b6eff] hover:to-[#6d52ff] border border-white/15 shadow-[0_0_24px_rgba(124,92,255,0.35)] transition-all active:scale-95">
+          <svg class="w-4 h-4 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span>PRO · 커스텀 문의</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 메인 워크스페이스 -->
+    <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+      <!-- ===============================================================
+           TAB A : 채팅 CSS 생성기 (Chat CSS Studio)
+      ================================================================ -->
+      <section id="panel-chat" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 좌측 컨트롤 사이드바 -->
+        <aside class="lg:col-span-5 xl:col-span-4 space-y-5 lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto lg:pr-1.5">
+
+          <!-- 1. 프리셋 테마 선택 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                  <span class="w-1.5 h-4 rounded-full bg-[#00ffa3]"></span>
+                  테마 프리셋 선택
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">클릭 한 번으로 검증된 방송 디자인을 바로 적용하세요</p>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">3 무료 · 2 PRO</span>
+            </div>
+
+            <div id="chat-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+              <!-- JS로 프리셋 카드 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 2. 플랫폼 및 폰트 설정 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#7c5cff]"></span>
+              플랫폼 &amp; 타이포그래피
+            </h2>
+
+            <!-- 플랫폼 선택 -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">대상 플랫폼 (CSS 선택자 자동 맞춤)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="plat-btn-chzzk" onclick="setChatPlatform('chzzk')"
+                  class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer">
+                  치지직 (CHZZK)
+                </button>
+                <button type="button" id="plat-btn-universal" onclick="setChatPlatform('universal')"
+                  class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer">
+                  범용 OBS (투네·트윕)
+                </button>
+              </div>
+            </div>
+
+            <!-- 폰트 선택 -->
+            <div>
+              <label for="chat-font-select" class="block text-xs font-semibold text-slate-300 mb-2">채팅 폰트</label>
+              <select id="chat-font-select" onchange="updateChatControl('font', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none">
+                <option value="pretendard">Pretendard — 깔끔 모던 스튜디오</option>
+                <option value="jua">둥근 스타일 (주아체) — 귀엽고 친근한 버튜버</option>
+                <option value="blackhan">강렬한 게임 스타일 (Black Han Sans) — FPS/종합게임</option>
+                <option value="notosans">기본 고딕 (Noto Sans KR) — 높은 가독성</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3. 크기·여백·투명도 슬라이더 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#00ffa3]"></span>
+              레이아웃 &amp; 크기 미세조정
+            </h2>
+
+            <!-- 글자 크기 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">글자 크기</span>
+                <span id="val-fontSize" class="font-mono font-bold text-[#00ffa3]">17px</span>
+              </div>
+              <input id="ctrl-fontSize" type="range" min="14" max="28" value="17" class="studio-range"
+                oninput="updateChatControl('fontSize', Number(this.value))" />
+            </div>
+
+            <!-- 배경 투명도 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">말풍선 배경 투명도</span>
+                <span id="val-bgOpacity" class="font-mono font-bold text-[#00ffa3]">75%</span>
+              </div>
+              <input id="ctrl-bgOpacity" type="range" min="0" max="100" value="75" class="studio-range"
+                oninput="updateChatControl('bgOpacity', Number(this.value))" />
+            </div>
+
+            <!-- 모서리 둥글기 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">모서리 둥글기</span>
+                <span id="val-borderRadius" class="font-mono font-bold text-[#00ffa3]">14px</span>
+              </div>
+              <input id="ctrl-borderRadius" type="range" min="0" max="24" value="14" class="studio-range"
+                oninput="updateChatControl('borderRadius', Number(this.value))" />
+            </div>
+
+            <!-- 메시지 간격 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-medium">메시지 간격</span>
+                <span id="val-msgGap" class="font-mono font-bold text-[#00ffa3]">10px</span>
+              </div>
+              <input id="ctrl-msgGap" type="range" min="4" max="20" value="10" class="studio-range"
+                oninput="updateChatControl('msgGap', Number(this.value))" />
+            </div>
+          </div>
+
+          <!-- 4. 컬러 & 토글 옵션 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#7c5cff]"></span>
+              컬러 팔레트 &amp; 표시 옵션
+            </h2>
+
+            <!-- 컬러 피커 4종 -->
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer hover:border-slate-600 transition-colors">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">배경색</div>
+                  <div id="hex-bgColor" class="text-[10px] font-mono text-slate-500 uppercase">#101624</div>
+                </div>
+                <input id="ctrl-bgColor" type="color" value="#101624" class="studio-color w-8 h-8"
+                  oninput="updateChatControl('bgColor', this.value)" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer hover:border-slate-600 transition-colors">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">텍스트색</div>
+                  <div id="hex-textColor" class="text-[10px] font-mono text-slate-500 uppercase">#f3f6fc</div>
+                </div>
+                <input id="ctrl-textColor" type="color" value="#f3f6fc" class="studio-color w-8 h-8"
+                  oninput="updateChatControl('textColor', this.value)" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer hover:border-slate-600 transition-colors">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">닉네임색</div>
+                  <div id="hex-nickColor" class="text-[10px] font-mono text-slate-500 uppercase">#00ffa3</div>
+                </div>
+                <input id="ctrl-nickColor" type="color" value="#00ffa3" class="studio-color w-8 h-8"
+                  oninput="updateChatControl('nickColor', this.value)" />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer hover:border-slate-600 transition-colors">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">포인트/테두리</div>
+                  <div id="hex-accentColor" class="text-[10px] font-mono text-slate-500 uppercase">#00ffa3</div>
+                </div>
+                <input id="ctrl-accentColor" type="color" value="#00ffa3" class="studio-color w-8 h-8"
+                  oninput="updateChatControl('accentColor', this.value)" />
+              </label>
+            </div>
+
+            <!-- 토글 스위치 4종 -->
+            <div class="space-y-2.5 pt-1">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14]/70 border border-[#232b3a] cursor-pointer">
+                <span class="text-xs font-medium text-slate-200">닉네임 줄바꿈 표시</span>
+                <input id="ctrl-nickNewline" type="checkbox" class="sr-only peer"
+                  onchange="updateChatControl('nickNewline', this.checked)" />
+                <div class="w-10 h-5 bg-[#232b3a] rounded-full peer peer-checked:bg-[#00ffa3] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5"></div>
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14]/70 border border-[#232b3a] cursor-pointer">
+                <span class="text-xs font-medium text-slate-200">텍스트 외곽선 (가독성 그림자)</span>
+                <input id="ctrl-textOutline" type="checkbox" checked class="sr-only peer"
+                  onchange="updateChatControl('textOutline', this.checked)" />
+                <div class="w-10 h-5 bg-[#232b3a] rounded-full peer peer-checked:bg-[#00ffa3] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5"></div>
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14]/70 border border-[#232b3a] cursor-pointer">
+                <span class="text-xs font-medium text-slate-200">채팅 등장 슬라이드 애니메이션</span>
+                <input id="ctrl-entranceAnim" type="checkbox" checked class="sr-only peer"
+                  onchange="updateChatControl('entranceAnim', this.checked)" />
+                <div class="w-10 h-5 bg-[#232b3a] rounded-full peer peer-checked:bg-[#00ffa3] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5"></div>
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14]/70 border border-[#232b3a] cursor-pointer">
+                <span class="text-xs font-medium text-slate-200">스트리머·매니저·구독 배지 표시</span>
+                <input id="ctrl-showBadges" type="checkbox" checked class="sr-only peer"
+                  onchange="updateChatControl('showBadges', this.checked)" />
+                <div class="w-10 h-5 bg-[#232b3a] rounded-full peer peer-checked:bg-[#00ffa3] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 우측 라이브 미리보기 + CSS 코드 출력 패널 -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-5">
+
+          <!-- 실시간 채팅 프리뷰 스테이지 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] overflow-hidden">
+            <!-- 스테이지 상단 컨트롤 바 -->
+            <div class="px-4 py-3 border-b border-[#232b3a] flex flex-wrap items-center justify-between gap-2.5 bg-[#10151f]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#00ffa3] live-dot"></span>
+                <span class="text-xs font-bold text-white">실시간 OBS 채팅 미리보기</span>
+                <span id="active-preset-pill" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/25">클린 글래스</span>
+              </div>
+
+              <!-- 배경 전환 필 버튼 -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-chat-bg="dark-game" onclick="setChatPreviewBg('dark-game')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">어두운 게임화면</button>
+                <button type="button" data-chat-bg="light" onclick="setChatPreviewBg('light')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">밝은 화면</button>
+                <button type="button" data-chat-bg="chromakey" onclick="setChatPreviewBg('chromakey')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">크로마키</button>
+                <button type="button" data-chat-bg="checker" onclick="setChatPreviewBg('checker')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">투명 체크</button>
+              </div>
+            </div>
+
+            <!-- 시뮬레이션 액션 툴바 -->
+            <div class="px-4 py-2.5 border-b border-[#232b3a]/70 flex flex-wrap items-center justify-between gap-2 bg-[#141923]">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="pushRandomChatMessage()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00ffa3]/15 text-[#00ffa3] hover:bg-[#00ffa3]/25 border border-[#00ffa3]/30 transition-all cursor-pointer">
+                  + 테스트 채팅 보내기
+                </button>
+                <button id="btn-toggle-autochat" type="button" onclick="toggleAutoChat()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1b2230] text-slate-200 hover:bg-[#252f42] border border-[#2c374c] transition-all cursor-pointer">
+                  자동 채팅 일시정지
+                </button>
+                <button type="button" onclick="clearChatPreview()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1b2230] text-slate-400 hover:text-white border border-[#2c374c] transition-all cursor-pointer">
+                  채팅 비우기
+                </button>
+              </div>
+              <span class="text-[11px] text-slate-400">OBS 브라우저 소스 권장 너비: 420~500px</span>
+            </div>
+
+            <!-- 채팅 렌더링 캔버스 -->
+            <div id="chat-preview-stage" class="stage-bg-dark-game relative h-[410px] sm:h-[440px] p-4 sm:p-6 overflow-y-auto flex flex-col justify-end">
+              <!-- 실제 게임 화면 느낌의 은은한 모의 UI 워터마크 (어두운 게임화면일 때만 표시) -->
+              <div id="mock-game-hud" class="pointer-events-none absolute top-4 left-4 flex items-center gap-2 opacity-35">
+                <span class="px-2 py-0.5 rounded bg-black/60 text-[10px] font-mono text-white border border-white/10">1080p 60fps</span>
+                <span class="px-2 py-0.5 rounded bg-red-500/80 text-[10px] font-bold text-white">LIVE</span>
+              </div>
+
+              <!-- 채팅 메시지 피드 -->
+              <div id="chat-preview-feed" class="w-full max-w-[460px] flex flex-col relative z-10"></div>
+            </div>
+          </div>
+
+          <!-- 생성된 OBS 사용자 지정 CSS 출력 패널 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-[#232b3a] flex flex-wrap items-center justify-between gap-3 bg-[#10151f]">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  OBS 사용자 지정 CSS 코드
+                  <span id="css-platform-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#7c5cff]/20 text-[#b7a5ff] border border-[#7c5cff]/30">치지직 전용</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">설정을 바꾸면 코드가 실시간으로 자동 생성됩니다</p>
+              </div>
+              <button id="btn-copy-css" type="button" onclick="copyGeneratedCSS()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>CSS 코드 1클릭 복사</span>
+              </button>
+            </div>
+
+            <!-- 코드 뷰어 + PRO 잠금 오버레이 -->
+            <div class="relative">
+              <pre id="css-output-box" class="p-4 sm:p-5 bg-[#090c11] text-[12px] leading-relaxed font-mono text-emerald-300/90 overflow-x-auto max-h-[260px] overflow-y-auto"></pre>
+
+              <!-- PRO 테마 선택 시 표시되는 전환 카드 오버레이 -->
+              <div id="pro-lock-overlay" class="hidden absolute inset-0 flex items-center justify-center p-4 bg-[#0b0e14]/75 backdrop-blur-sm">
+                <div class="max-w-md w-full rounded-2xl bg-gradient-to-br from-[#191d2e] to-[#121622] border border-[#7c5cff]/50 p-5 text-center shadow-[0_12px_40px_rgba(124,92,255,0.28)]">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7c5cff]/20 border border-[#7c5cff]/40 text-[#c4b5fd] text-[11px] font-bold mb-2.5">
+                    <svg class="w-3.5 h-3.5 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                    </svg>
+                    PRO 프리미엄 테마
+                  </div>
+                  <h4 class="text-base font-extrabold text-white">PRO 테마 팩 / 채널 맞춤 커스텀</h4>
+                  <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                    지금 미리보기 중인 고급 효과(홀로그램 테두리·에디토리얼 레이아웃)와<br class="hidden sm:inline" />
+                    방송 컨셉 맞춤 전용 오버레이를 즉시 적용할 수 있습니다.
+                  </p>
+                  <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8d71ff] hover:to-[#6d52ff] shadow-lg transition-all">
+                      <span>텔레그램에서 바로 문의하기</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                      </svg>
+                    </a>
+                    <button type="button" onclick="applyChatPreset('clean-glass')"
+                      class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-[#1f2738] hover:bg-[#2a344a] transition-colors cursor-pointer">
+                      무료 테마로 돌아가기
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 접이식 OBS 적용 10초 가이드 -->
+            <details class="border-t border-[#232b3a] bg-[#10151f]/60 group">
+              <summary class="px-4 sm:px-5 py-3 text-xs font-bold text-slate-200 flex items-center justify-between cursor-pointer list-none hover:text-[#00ffa3] transition-colors">
+                <span class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-[#00ffa3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  OBS 적용 10초 가이드 (클릭해서 펼치기)
+                </span>
+                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </summary>
+              <div class="px-4 sm:px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300">
+                <div class="p-3 rounded-xl bg-[#141923] border border-[#232b3a]">
+                  <div class="font-bold text-[#00ffa3] mb-1">STEP 1. 브라우저 소스 추가</div>
+                  <p class="text-slate-400 leading-relaxed">OBS 소스 목록에서 <strong class="text-slate-200">+ → 브라우저</strong>를 추가하고 치지직 채팅 팝업 URL(또는 채팅 위젯 URL)을 입력합니다.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-[#141923] border border-[#232b3a]">
+                  <div class="font-bold text-[#00ffa3] mb-1">STEP 2. 사용자 지정 CSS 붙여넣기</div>
+                  <p class="text-slate-400 leading-relaxed">속성 창 하단의 <strong class="text-slate-200">사용자 지정 CSS</strong> 입력칸의 기존 내용을 지우고, 복사한 코드를 붙여넣습니다.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-[#141923] border border-[#232b3a]">
+                  <div class="font-bold text-[#00ffa3] mb-1">STEP 3. 확인 &amp; 캐시 새로고침</div>
+                  <p class="text-slate-400 leading-relaxed">너비 <strong class="text-slate-200">450</strong> / 높이 <strong class="text-slate-200">700</strong> 권장. 적용이 안 보이면 '현재 페이지의 캐시 새로고침'을 누르세요.</p>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB B : OBS 위젯 생성기 (Zero-Server URL Widgets)
+      ================================================================ -->
+      <section id="panel-widget" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 좌측 위젯 컨트롤 사이드바 -->
+        <aside class="lg:col-span-5 xl:col-span-4 space-y-5 lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto lg:pr-1.5">
+
+          <!-- 1. 위젯 종류 선택 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+              <span class="w-1.5 h-4 rounded-full bg-[#00ffa3]"></span>
+              위젯 타입 선택 (플랫폼 무관)
+            </h2>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="wtype-btn-timer" onclick="setWidgetType('timer')"
+                class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>대기 타이머</span>
+              </button>
+              <button type="button" id="wtype-btn-notice" onclick="setWidgetType('notice')"
+                class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                </svg>
+                <span>공지 티커 바</span>
+              </button>
+              <button type="button" id="wtype-btn-goal" onclick="setWidgetType('goal')"
+                class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                <span>목표 게이지</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 위젯별 세부 설정 패널 -->
+          <!-- [B-1] 방송 대기 타이머 설정 -->
+          <div id="wcfg-timer" class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#7c5cff]"></span>
+              방송 대기 타이머 설정
+            </h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">상단 제목</label>
+              <input id="wt-title" type="text" value="방송 시작까지"
+                oninput="updateWidgetProp('timer', 'title', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">하단 안내 문구</label>
+              <input id="wt-subtitle" type="text" value="잠시 후 방송이 시작됩니다 · 잠시만 기다려주세요"
+                oninput="updateWidgetProp('timer', 'subtitle', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-semibold">대기 시간 (분)</span>
+                <span id="val-wt-minutes" class="font-mono font-bold text-[#00ffa3]">10분</span>
+              </div>
+              <input id="wt-minutes" type="range" min="1" max="90" value="10" class="studio-range"
+                oninput="updateWidgetProp('timer', 'minutes', Number(this.value)); resetPreviewTimer();" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">종료 시 표시 메시지 (00:00 도달)</label>
+              <input id="wt-finishText" type="text" value="ON AIR · 지금 바로 시작합니다!"
+                oninput="updateWidgetProp('timer', 'finishText', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">비주얼 스타일</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-wstyle="timer-glass" onclick="updateWidgetProp('timer', 'style', 'glass')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">글래스</button>
+                <button type="button" data-wstyle="timer-neon" onclick="updateWidgetProp('timer', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
+                <button type="button" data-wstyle="timer-pastel" onclick="updateWidgetProp('timer', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 items-center">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">포인트 컬러</div>
+                  <div id="hex-wt-accent" class="text-[10px] font-mono text-slate-500 uppercase">#00ffa3</div>
+                </div>
+                <input id="wt-accent" type="color" value="#00ffa3" class="studio-color w-8 h-8"
+                  oninput="updateWidgetProp('timer', 'accent', this.value)" />
+              </label>
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-300 font-medium">숫자 크기</span>
+                  <span id="val-wt-fontSize" class="font-mono font-bold text-[#00ffa3]">64px</span>
+                </div>
+                <input id="wt-fontSize" type="range" min="36" max="92" value="64" class="studio-range"
+                  oninput="updateWidgetProp('timer', 'fontSize', Number(this.value))" />
+              </div>
+            </div>
+          </div>
+
+          <!-- [B-2] 공지 티커 바 설정 -->
+          <div id="wcfg-notice" class="hidden rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#7c5cff]"></span>
+              공지 티커 바 설정
+            </h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">좌측 배지 라벨 (예: NOTICE, LIVE, EVENT)</label>
+              <input id="wn-badge" type="text" value="NOTICE" maxlength="14"
+                oninput="updateWidgetProp('notice', 'badge', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">공지 내용 (<code class="text-[#00ffa3]">|</code> 로 항목 구분)</label>
+              <textarea id="wn-text" rows="3"
+                oninput="updateWidgetProp('notice', 'text', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none resize-none">오늘 밤 10시 시청자 참여전 진행! | 구독과 팔로우는 방송에 큰 힘이 됩니다 | 매너 채팅 부탁드려요 | 방송 일정: 월·수·금 오후 8시</textarea>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-semibold">스크롤 속도 (초 · 낮을수록 빠름)</span>
+                <span id="val-wn-speed" class="font-mono font-bold text-[#00ffa3]">22초</span>
+              </div>
+              <input id="wn-speed" type="range" min="8" max="45" value="22" class="studio-range"
+                oninput="updateWidgetProp('notice', 'speed', Number(this.value))" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-semibold">배경 투명도</span>
+                <span id="val-wn-bgOpacity" class="font-mono font-bold text-[#00ffa3]">85%</span>
+              </div>
+              <input id="wn-bgOpacity" type="range" min="20" max="100" value="85" class="studio-range"
+                oninput="updateWidgetProp('notice', 'bgOpacity', Number(this.value))" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">비주얼 스타일</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-wstyle="notice-glass" onclick="updateWidgetProp('notice', 'style', 'glass')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">글래스</button>
+                <button type="button" data-wstyle="notice-neon" onclick="updateWidgetProp('notice', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
+                <button type="button" data-wstyle="notice-pastel" onclick="updateWidgetProp('notice', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-300">배지·포인트 컬러</div>
+                <div id="hex-wn-accent" class="text-[10px] font-mono text-slate-500 uppercase">#7c5cff</div>
+              </div>
+              <input id="wn-accent" type="color" value="#7c5cff" class="studio-color w-8 h-8"
+                oninput="updateWidgetProp('notice', 'accent', this.value)" />
+            </label>
+          </div>
+
+          <!-- [B-3] 목표 게이지 설정 -->
+          <div id="wcfg-goal" class="hidden rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#7c5cff]"></span>
+              목표 게이지 설정
+            </h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">목표 제목</label>
+              <input id="wg-title" type="text" value="오늘의 팔로워 목표"
+                oninput="updateWidgetProp('goal', 'title', this.value)"
+                class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3.5 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">현재 값</label>
+                <input id="wg-current" type="number" min="0" value="68"
+                  oninput="updateWidgetProp('goal', 'current', Math.max(0, Number(this.value) || 0))"
+                  class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3 py-2.5 text-sm font-mono text-white focus:border-[#00ffa3] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">목표 값</label>
+                <input id="wg-target" type="number" min="1" value="100"
+                  oninput="updateWidgetProp('goal', 'target', Math.max(1, Number(this.value) || 1))"
+                  class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3 py-2.5 text-sm font-mono text-white focus:border-[#00ffa3] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">단위</label>
+                <input id="wg-unit" type="text" value="명" maxlength="8"
+                  oninput="updateWidgetProp('goal', 'unit', this.value)"
+                  class="w-full rounded-xl bg-[#0b0e14] border border-[#232b3a] px-3 py-2.5 text-sm text-white focus:border-[#00ffa3] focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">비주얼 스타일</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-wstyle="goal-glass" onclick="updateWidgetProp('goal', 'style', 'glass')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">글래스</button>
+                <button type="button" data-wstyle="goal-neon" onclick="updateWidgetProp('goal', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
+                <button type="button" data-wstyle="goal-pastel" onclick="updateWidgetProp('goal', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer">
+                <div>
+                  <div class="text-[11px] font-semibold text-slate-300">게이지 컬러</div>
+                  <div id="hex-wg-accent" class="text-[10px] font-mono text-slate-500 uppercase">#00ffa3</div>
+                </div>
+                <input id="wg-accent" type="color" value="#00ffa3" class="studio-color w-8 h-8"
+                  oninput="updateWidgetProp('goal', 'accent', this.value)" />
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer">
+                <span class="text-xs font-medium text-slate-200">광택 시머 효과</span>
+                <input id="wg-shimmer" type="checkbox" checked class="sr-only peer"
+                  onchange="updateWidgetProp('goal', 'shimmer', this.checked)" />
+                <div class="w-10 h-5 bg-[#232b3a] rounded-full peer peer-checked:bg-[#00ffa3] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 우측 위젯 미리보기 + OBS 브라우저 URL 생성 패널 -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-5">
+
+          <!-- 라이브 위젯 프리뷰 스테이지 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#232b3a] flex flex-wrap items-center justify-between gap-2.5 bg-[#10151f]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#00ffa3] live-dot"></span>
+                <span class="text-xs font-bold text-white">실시간 위젯 미리보기</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-widget-bg="dark-game" onclick="setWidgetPreviewBg('dark-game')" class="widget-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">어두운 게임화면</button>
+                <button type="button" data-widget-bg="light" onclick="setWidgetPreviewBg('light')" class="widget-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">밝은 화면</button>
+                <button type="button" data-widget-bg="checker" onclick="setWidgetPreviewBg('checker')" class="widget-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">투명 체크</button>
+              </div>
+            </div>
+
+            <!-- 인터랙션 툴바 -->
+            <div class="px-4 py-2.5 border-b border-[#232b3a]/70 flex flex-wrap items-center justify-between gap-2 bg-[#141923]">
+              <!-- 타이머 테스트 버튼 -->
+              <div id="wbar-timer-controls" class="flex flex-wrap items-center gap-2">
+                <button id="btn-timer-playpause" type="button" onclick="togglePreviewTimer()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00ffa3]/15 text-[#00ffa3] hover:bg-[#00ffa3]/25 border border-[#00ffa3]/30 transition-all cursor-pointer">
+                  일시정지
+                </button>
+                <button type="button" onclick="resetPreviewTimer()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1b2230] text-slate-200 hover:bg-[#252f42] border border-[#2c374c] transition-all cursor-pointer">
+                  시간 리셋
+                </button>
+                <button type="button" onclick="testTimerFinish()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1b2230] text-slate-300 hover:text-white border border-[#2c374c] transition-all cursor-pointer">
+                  00:00 종료 미리보기
+                </button>
+              </div>
+
+              <!-- 공지 바 안내 -->
+              <div id="wbar-notice-controls" class="hidden items-center gap-2 text-xs text-slate-400">
+                <span>끊김 없이 무한 루프되는 마키 애니메이션으로 OBS에 출력됩니다.</span>
+              </div>
+
+              <!-- 목표 게이지 테스트 버튼 -->
+              <div id="wbar-goal-controls" class="hidden flex-wrap items-center gap-2">
+                <button type="button" onclick="bumpGoalValue(-5)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1b2230] text-slate-200 hover:bg-[#263044] border border-[#2c374c] cursor-pointer">-5</button>
+                <button type="button" onclick="bumpGoalValue(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#00ffa3]/15 text-[#00ffa3] hover:bg-[#00ffa3]/25 border border-[#00ffa3]/30 cursor-pointer">+1 테스트</button>
+                <button type="button" onclick="bumpGoalValue(10)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#7c5cff]/20 text-[#c4b5fd] hover:bg-[#7c5cff]/30 border border-[#7c5cff]/35 cursor-pointer">+10 테스트</button>
+              </div>
+
+              <!-- 단독 오버레이 미리보기 버튼 -->
+              <button type="button" onclick="openStandaloneOverlayModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1b2230] text-white hover:bg-[#263147] border border-[#32405a] transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#00ffa3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+                <span>OBS 단독 화면 미리보기</span>
+              </button>
+            </div>
+
+            <!-- 실제 위젯 렌더링 캔버스 -->
+            <div id="widget-preview-stage" class="stage-bg-dark-game min-h-[340px] sm:min-h-[370px] p-5 sm:p-8 flex items-center justify-center overflow-hidden">
+              <div id="widget-preview-mount" class="w-full flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- 생성된 OBS 브라우저 소스 URL 패널 -->
+          <div class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  OBS 브라우저 소스 전용 URL
+                  <span id="widget-size-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">권장 크기: 760 × 280</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                  서버 저장 없이 모든 설정값이 URL에 담깁니다. Cloudflare Pages 배포 후 OBS 브라우저 소스에 붙여넣으면 <strong class="text-slate-200">투명 배경의 위젯만 단독 렌더링</strong>됩니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="widget-obs-url" type="text" readonly
+                class="flex-1 rounded-xl bg-[#090c11] border border-[#232b3a] px-3.5 py-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-[#00ffa3]" />
+              <button type="button" onclick="copyWidgetUrl()"
+                class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                </svg>
+                <span>OBS 브라우저 URL 복사</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#00ffa3]"></span>치지직 · SOOP · 유튜브 모든 플랫폼 호환</span>
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#7c5cff]"></span>워터마크 0% · 로그인 불필요</span>
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>OBS 소스 새로고침 시 타이머 자동 시작</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           하단 수익화 전환 배너 (텔레그램 1:1 커스텀 / PRO 팩)
+      ================================================================ -->
+      <section class="mt-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17142b] via-[#1c1738] to-[#131b2c] border border-[#7c5cff]/40 p-6 sm:p-7 shadow-[0_12px_40px_rgba(124,92,255,0.16)]">
+          <!-- 은은한 배경 글로우 -->
+          <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#7c5cff]/20 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-20 left-10 w-60 h-60 rounded-full bg-[#00ffa3]/12 blur-3xl"></div>
+
+          <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7c5cff]/20 border border-[#7c5cff]/35 text-[11px] font-bold text-[#cbbdff]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00ffa3]"></span>
+                ONAIRKIT PRO &amp; 1:1 BESPOKE DESIGN
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                채널 시그니처 컬러·캐릭터에 딱 맞는 1:1 전용 오버레이 / PRO 테마 팩
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                무료 툴로 부족하다면 버튜버·스트리머 채널 아이덴티티에 맞춘 전용 채팅창 CSS, 방송 대기화면, 풀세트 위젯을 빠르게 제작해 드립니다.
+              </p>
+            </div>
+
+            <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8d71ff] hover:to-[#6d52ff] border border-white/15 shadow-[0_8px_28px_rgba(124,92,255,0.45)] transition-all active:scale-95">
+              <span>텔레그램으로 상담·구매하기</span>
+              <svg class="w-4 h-4 text-[#00ffa3]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 심플 푸터 -->
+    <footer class="border-t border-[#1c2331] py-5 mt-4">
+      <div class="max-w-[1480px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-300">온에어킷 (ONAIRKIT)</span>
+          <span>·</span>
+          <span>스트리머를 위한 무료 OBS 채팅 CSS &amp; 위젯 스튜디오</span>
+        </div>
+        <div>Zero-Server Static Web App · Built for Creators</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       [3] OBS 단독 화면 미리보기 풀스크린 모달 (스튜디오 내부 테스트용)
+  ====================================================================== -->
+  <div id="standalone-overlay-modal" class="hidden fixed inset-0 z-50 stage-bg-checker flex flex-col items-center justify-center p-6">
+    <!-- 상단 플로팅 종료/배경 바 -->
+    <div class="fixed top-4 right-4 left-4 sm:left-auto flex flex-wrap items-center justify-end gap-2 z-50">
+      <div class="flex items-center gap-1 p-1 rounded-xl bg-[#0b0e14]/85 backdrop-blur-md border border-white/15">
+        <button type="button" onclick="setModalBg('checker')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer">투명 체크</button>
+        <button type="button" onclick="setModalBg('dark-game')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer">어두운 화면</button>
+        <button type="button" onclick="setModalBg('chromakey')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer">크로마키</button>
+      </div>
+      <button type="button" onclick="closeStandaloneOverlayModal()"
+        class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0b0e14]/90 text-white hover:bg-red-500/90 border border-white/15 backdrop-blur-md transition-colors cursor-pointer">
+        미리보기 종료 (ESC)
+      </button>
+    </div>
+
+    <div id="standalone-modal-mount" class="w-full max-w-5xl flex items-center justify-center"></div>
+  </div>
+
+  <!-- =====================================================================
+       [4] 토스트 알림 컨테이너
+  ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       [5] 메인 JavaScript 애플리케이션 로직
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         상수 및 공통 유틸리티
+      ------------------------------------------------------------------- */
+      var TELEGRAM_URL = 'https://t.me/+_jRGhnoN5iI0YTI1';
+
+      var FONT_MAP = {
+        pretendard: {
+          label: 'Pretendard',
+          family: "'Pretendard Variable', 'Pretendard', 'Noto Sans KR', sans-serif",
+          importUrl: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        },
+        jua: {
+          label: 'Jua (둥근 스타일)',
+          family: "'Jua', 'Gowun Dodum', sans-serif",
+          importUrl: "https://fonts.googleapis.com/css2?family=Jua&display=swap"
+        },
+        blackhan: {
+          label: 'Black Han Sans (게임 스타일)',
+          family: "'Black Han Sans', 'Noto Sans KR', sans-serif",
+          importUrl: "https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"
+        },
+        notosans: {
+          label: 'Noto Sans KR (기본 고딕)',
+          family: "'Noto Sans KR', sans-serif",
+          importUrl: "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+        }
+      };
+
+      // HEX 색상 + 0~100 투명도 -> rgba() 변환
+      function hexToRgba(hex, opacityPercent) {
+        var clean = (hex || '#101624').replace('#', '').trim();
+        if (clean.length === 3) {
+          clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        }
+        var num = parseInt(clean, 16);
+        if (isNaN(num)) return 'rgba(16, 22, 36, 0.75)';
+        var r = (num >> 16) & 255;
+        var g = (num >> 8) & 255;
+        var b = num & 255;
+        var a = Math.max(0, Math.min(100, Number(opacityPercent))) / 100;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a.toFixed(2) + ')';
+      }
+
+      // HTML 이스케이프 (XSS 방지)
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // iFrame 환경에서도 안전하게 동작하는 클립보드 복사 함수
+      function copyTextSafely(text, successMsg) {
+        try {
+          var textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(successMsg || '클립보드에 복사되었습니다!', 'success');
+            return;
+          }
+        } catch (err) {
+          // fallback 아래 시도
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || '클립보드에 복사되었습니다!', 'success');
+          }).catch(function () {
+            showToast('복사에 실패했습니다. 코드를 직접 드래그해 복사해 주세요.', 'error');
+          });
+        } else {
+          showToast('복사에 실패했습니다. 코드를 직접 드래그해 복사해 주세요.', 'error');
+        }
+      }
+
+      // 토스트 알림 표시
+      function showToast(message, type) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+        var el = document.createElement('div');
+        var isErr = type === 'error';
+        el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-2xl border transition-all duration-300 translate-y-2 opacity-0 ' +
+          (isErr
+            ? 'bg-[#2a1218] text-rose-200 border-rose-500/40'
+            : 'bg-[#101c1a] text-[#00ffa3] border-[#00ffa3]/40');
+        el.innerHTML =
+          '<span class="w-2 h-2 rounded-full ' + (isErr ? 'bg-rose-400' : 'bg-[#00ffa3]') + '"></span>' +
+          '<span>' + escapeHtml(message) + '</span>';
+        container.appendChild(el);
+
+        requestAnimationFrame(function () {
+          el.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(function () {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, 2600);
+      }
+
+      /* -------------------------------------------------------------------
+         TAB A : 채팅 CSS 스튜디오 상태 & 프리셋 정의
+      ------------------------------------------------------------------- */
+      var CHAT_PRESETS = [
+        {
+          id: 'clean-glass',
+          name: '클린 글래스',
+          desc: '어두운 반투명 유리 카드 + 깔끔한 민트 포인트',
+          isPro: false,
+          swatch: ['#101624', '#00ffa3', '#f3f6fc'],
+          defaults: {
+            font: 'pretendard',
+            fontSize: 17,
+            bgOpacity: 74,
+            borderRadius: 14,
+            msgGap: 10,
+            bgColor: '#101624',
+            textColor: '#f3f6fc',
+            nickColor: '#00ffa3',
+            accentColor: '#00ffa3',
+            nickNewline: false,
+            textOutline: true,
+            entranceAnim: true,
+            showBadges: true
+          }
+        },
+        {
+          id: 'pastel-bubble',
+          name: '파스텔 말풍선',
+          desc: '포근한 둥근 말풍선 · 버튜버/소통 방송 인기',
+          isPro: false,
+          swatch: ['#fff4f9', '#ff6b9d', '#3e273f'],
+          defaults: {
+            font: 'jua',
+            fontSize: 18,
+            bgOpacity: 92,
+            borderRadius: 20,
+            msgGap: 12,
+            bgColor: '#fff4f9',
+            textColor: '#3e273f',
+            nickColor: '#ffffff',
+            accentColor: '#ff6b9d',
+            nickNewline: true,
+            textOutline: false,
+            entranceAnim: true,
+            showBadges: true
+          }
+        },
+        {
+          id: 'neon-hud',
+          name: '네온 HUD',
+          desc: '각진 사이버 테두리 & 좌측 네온 바 · 게임 방송 특화',
+          isPro: false,
+          swatch: ['#090d17', '#00e5ff', '#eef6ff'],
+          defaults: {
+            font: 'pretendard',
+            fontSize: 17,
+            bgOpacity: 86,
+            borderRadius: 4,
+            msgGap: 8,
+            bgColor: '#090d17',
+            textColor: '#eef6ff',
+            nickColor: '#00e5ff',
+            accentColor: '#00e5ff',
+            nickNewline: false,
+            textOutline: true,
+            entranceAnim: true,
+            showBadges: true
+          }
+        },
+        {
+          id: 'pro-hologram',
+          name: '홀로그램 픽셀',
+          desc: '움직이는 오로라 그라데이션 테두리 & 몽환 글로우',
+          isPro: true,
+          swatch: ['#15132b', '#7c5cff', '#00ffa3'],
+          defaults: {
+            font: 'pretendard',
+            fontSize: 17,
+            bgOpacity: 82,
+            borderRadius: 16,
+            msgGap: 12,
+            bgColor: '#15132b',
+            textColor: '#f5f3ff',
+            nickColor: '#7cf7ff',
+            accentColor: '#a78bfa',
+            nickNewline: true,
+            textOutline: true,
+            entranceAnim: true,
+            showBadges: true
+          }
+        },
+        {
+          id: 'pro-editorial',
+          name: '매거진 에디토리얼',
+          desc: '하이엔드 세로 라인 & 샴페인 골드 미니멀 글래스',
+          isPro: true,
+          swatch: ['#0f1118', '#f5d08a', '#f8fafc'],
+          defaults: {
+            font: 'pretendard',
+            fontSize: 16,
+            bgOpacity: 68,
+            borderRadius: 6,
+            msgGap: 11,
+            bgColor: '#0f1118',
+            textColor: '#f8fafc',
+            nickColor: '#f5d08a',
+            accentColor: '#f5d08a',
+            nickNewline: true,
+            textOutline: false,
+            entranceAnim: true,
+            showBadges: true
+          }
+        }
+      ];
+
+      var chatState = {
+        preset: 'clean-glass',
+        platform: 'chzzk',
+        font: 'pretendard',
+        fontSize: 17,
+        bgOpacity: 74,
+        borderRadius: 14,
+        msgGap: 10,
+        bgColor: '#101624',
+        textColor: '#f3f6fc',
+        nickColor: '#00ffa3',
+        accentColor: '#00ffa3',
+        nickNewline: false,
+        textOutline: true,
+        entranceAnim: true,
+        showBadges: true,
+        previewBg: 'dark-game'
+      };
+
+      // 현실적인 한국어 방송 채팅 샘플 풀
+      var SAMPLE_CHATS = [
+        { role: 'streamer', nick: '온에어방장', text: '어서오세요!! 오늘 방송 세팅 싹 갈아엎어봤습니다 ㅎㅎ 어때요?' },
+        { role: 'manager', nick: '매니저_민트', text: '공지: 오늘 밤 10시부터 시청자 참여전 진행합니다! 디스코드 확인해주세요~' },
+        { role: 'sub', nick: '밤하늘고양이', text: '와 채팅창 디자인 미쳤다 너무 깔끔하고 잘 보여요!!' },
+        { role: 'viewer', nick: '치킨은반반', text: '방금 에임 뭐임??? ㅋㅋㅋㅋㅋ 클립 각 나왔다' },
+        { role: 'sub', nick: '6개월단골', text: '출석 도장 쾅! 오늘도 텐션 좋네요 화이팅입니다 🔥' },
+        { role: 'viewer', nick: '새벽감성러', text: '이 게임 배경 어두운데 글씨 가독성 진짜 좋네요' },
+        { role: 'sub', nick: '버튜버지망생', text: '혹시 채팅창 CSS 어디서 맞추셨어요?? 너무 예쁨 ㅠㅠ' },
+        { role: 'viewer', nick: '아이스아메리카노', text: 'ㅋㅋㅋㅋㅋㅋㅋㅋㅋ 아 거기서 떨어지시면 어떡해요' },
+        { role: 'manager', nick: '매니저_민트', text: '방금 판 레전드였다 ㄹㅇ... 다들 박수 👏👏👏' },
+        { role: 'viewer', nick: '고라니의꿈', text: '야식 추천 좀 해주세요 배고파서 집중이 안 됨 ㅠㅠ' },
+        { role: 'sub', nick: '별빛초코', text: '오늘 목표 게이지 거의 다 찼다!! 가즈아!!' },
+        { role: 'viewer', nick: '랭겜연승중', text: '오 방금 판단 진짜 나이스했다 ㄷㄷ' }
+      ];
+
+      var chatMessages = [];
+      var sampleCursor = 0;
+      var autoChatTimer = null;
+      var isAutoChatRunning = true;
+
+      /* -------------------------------------------------------------------
+         TAB B : OBS 위젯 스튜디오 상태 정의
+      ------------------------------------------------------------------- */
+      var widgetState = {
+        type: 'timer',
+        previewBg: 'dark-game',
+        timer: {
+          title: '방송 시작까지',
+          subtitle: '잠시 후 방송이 시작됩니다 · 잠시만 기다려주세요',
+          minutes: 10,
+          finishText: 'ON AIR · 지금 바로 시작합니다!',
+          style: 'glass',
+          accent: '#00ffa3',
+          fontSize: 64
+        },
+        notice: {
+          badge: 'NOTICE',
+          text: '오늘 밤 10시 시청자 참여전 진행! | 구독과 팔로우는 방송에 큰 힘이 됩니다 | 매너 채팅 부탁드려요 | 방송 일정: 월·수·금 오후 8시',
+          speed: 22,
+          style: 'glass',
+          accent: '#7c5cff',
+          bgOpacity: 85
+        },
+        goal: {
+          title: '오늘의 팔로워 목표',
+          current: 68,
+          target: 100,
+          unit: '명',
+          style: 'glass',
+          accent: '#00ffa3',
+          shimmer: true
+        }
+      };
+
+      var previewTimerRemaining = widgetState.timer.minutes * 60;
+      var previewTimerRunning = true;
+      var previewTimerInterval = null;
+      var activeMainTab = 'chat';
+
+      /* -------------------------------------------------------------------
+         상단 탭 전환
+      ------------------------------------------------------------------- */
+      window.switchMainTab = function (tab) {
+        activeMainTab = tab;
+        var panelChat = document.getElementById('panel-chat');
+        var panelWidget = document.getElementById('panel-widget');
+        var btnChat = document.getElementById('tab-btn-chat');
+        var btnWidget = document.getElementById('tab-btn-widget');
+
+        if (tab === 'chat') {
+          panelChat.classList.remove('hidden');
+          panelChat.classList.add('grid');
+          panelWidget.classList.add('hidden');
+          panelWidget.classList.remove('grid');
+
+          btnChat.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-extrabold transition-all cursor-pointer bg-[#00ffa3] text-[#07130f] shadow-[0_0_18px_rgba(0,255,163,0.3)]';
+          btnWidget.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
+        } else {
+          panelChat.classList.add('hidden');
+          panelChat.classList.remove('grid');
+          panelWidget.classList.remove('hidden');
+          panelWidget.classList.add('grid');
+
+          btnWidget.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-extrabold transition-all cursor-pointer bg-[#00ffa3] text-[#07130f] shadow-[0_0_18px_rgba(0,255,163,0.3)]';
+          btnChat.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
+
+          renderWidgetPreview();
+          updateWidgetUrlField();
+        }
+      };
+
+      /* -------------------------------------------------------------------
+         TAB A 렌더링 및 제어 로직
+      ------------------------------------------------------------------- */
+      function getPresetById(id) {
+        for (var i = 0; i < CHAT_PRESETS.length; i++) {
+          if (CHAT_PRESETS[i].id === id) return CHAT_PRESETS[i];
+        }
+        return CHAT_PRESETS[0];
+      }
+
+      function renderPresetCards() {
+        var grid = document.getElementById('chat-preset-grid');
+        if (!grid) return;
+        var html = '';
+        CHAT_PRESETS.forEach(function (p) {
+          var isActive = chatState.preset === p.id;
+          var borderClass = isActive
+            ? (p.isPro ? 'border-[#7c5cff] bg-[#1a1830] shadow-[0_0_20px_rgba(124,92,255,0.22)]' : 'border-[#00ffa3] bg-[#112221] shadow-[0_0_20px_rgba(0,255,163,0.16)]')
+            : 'border-[#232b3a] bg-[#0e131c] hover:border-slate-600';
+
+          var badgeHtml = p.isPro
+            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/45">' +
+                '<svg class="w-3 h-3 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>' +
+                'PRO</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>';
+
+          html +=
+            '<button type="button" onclick="applyChatPreset(\'' + p.id + '\')" ' +
+            'class="w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ' + borderClass + '">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="text-xs sm:text-sm font-bold text-white truncate">' + escapeHtml(p.name) + '</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<p class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(p.desc) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center -space-x-1.5 shrink-0">' +
+                '<span class="w-4 h-4 rounded-full border border-white/25" style="background:' + p.swatch[0] + '"></span>' +
+                '<span class="w-4 h-4 rounded-full border border-white/25" style="background:' + p.swatch[1] + '"></span>' +
+                '<span class="w-4 h-4 rounded-full border border-white/25" style="background:' + p.swatch[2] + '"></span>' +
+              '</div>' +
+            '</button>';
+        });
+        grid.innerHTML = html;
+      }
+
+      function syncChatControlsToUI() {
+        document.getElementById('chat-font-select').value = chatState.font;
+        document.getElementById('ctrl-fontSize').value = chatState.fontSize;
+        document.getElementById('val-fontSize').textContent = chatState.fontSize + 'px';
+
+        document.getElementById('ctrl-bgOpacity').value = chatState.bgOpacity;
+        document.getElementById('val-bgOpacity').textContent = chatState.bgOpacity + '%';
+
+        document.getElementById('ctrl-borderRadius').value = chatState.borderRadius;
+        document.getElementById('val-borderRadius').textContent = chatState.borderRadius + 'px';
+
+        document.getElementById('ctrl-msgGap').value = chatState.msgGap;
+        document.getElementById('val-msgGap').textContent = chatState.msgGap + 'px';
+
+        document.getElementById('ctrl-bgColor').value = chatState.bgColor;
+        document.getElementById('hex-bgColor').textContent = chatState.bgColor;
+
+        document.getElementById('ctrl-textColor').value = chatState.textColor;
+        document.getElementById('hex-textColor').textContent = chatState.textColor;
+
+        document.getElementById('ctrl-nickColor').value = chatState.nickColor;
+        document.getElementById('hex-nickColor').textContent = chatState.nickColor;
+
+        document.getElementById('ctrl-accentColor').value = chatState.accentColor;
+        document.getElementById('hex-accentColor').textContent = chatState.accentColor;
+
+        document.getElementById('ctrl-nickNewline').checked = chatState.nickNewline;
+        document.getElementById('ctrl-textOutline').checked = chatState.textOutline;
+        document.getElementById('ctrl-entranceAnim').checked = chatState.entranceAnim;
+        document.getElementById('ctrl-showBadges').checked = chatState.showBadges;
+
+        // 플랫폼 버튼 스타일
+        var btnChzzk = document.getElementById('plat-btn-chzzk');
+        var btnUniv = document.getElementById('plat-btn-universal');
+        var activePlatClass = 'px-3 py-2.5 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50';
+        var idlePlatClass = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all text-center cursor-pointer bg-[#0b0e14] text-slate-400 border-[#232b3a] hover:text-white';
+        btnChzzk.className = chatState.platform === 'chzzk' ? activePlatClass : idlePlatClass;
+        btnUniv.className = chatState.platform === 'universal' ? activePlatClass : idlePlatClass;
+
+        document.getElementById('css-platform-badge').textContent =
+          chatState.platform === 'chzzk' ? '치지직 전용' : '범용 OBS';
+
+        var presetObj = getPresetById(chatState.preset);
+        var pill = document.getElementById('active-preset-pill');
+        pill.textContent = presetObj.name + (presetObj.isPro ? ' (PRO 미리보기)' : '');
+        pill.className = presetObj.isPro
+          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/40'
+          : 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/25';
+      }
+
+      window.applyChatPreset = function (presetId) {
+        var preset = getPresetById(presetId);
+        chatState.preset = preset.id;
+        Object.keys(preset.defaults).forEach(function (k) {
+          chatState[k] = preset.defaults[k];
+        });
+        renderPresetCards();
+        syncChatControlsToUI();
+        renderChatFeed(false);
+        updateGeneratedCSS();
+      };
+
+      window.setChatPlatform = function (plat) {
+        chatState.platform = plat;
+        syncChatControlsToUI();
+        updateGeneratedCSS();
+      };
+
+      window.updateChatControl = function (key, value) {
+        chatState[key] = value;
+        syncChatControlsToUI();
+        renderChatFeed(false);
+        updateGeneratedCSS();
+      };
+
+      window.setChatPreviewBg = function (bgKey) {
+        chatState.previewBg = bgKey;
+        var stage = document.getElementById('chat-preview-stage');
+        stage.classList.remove('stage-bg-dark-game', 'stage-bg-light', 'stage-bg-chromakey', 'stage-bg-checker');
+        stage.classList.add('stage-bg-' + bgKey);
+
+        var hud = document.getElementById('mock-game-hud');
+        if (hud) hud.style.display = bgKey === 'dark-game' ? 'flex' : 'none';
+
+        document.querySelectorAll('.chat-bg-pill').forEach(function (btn) {
+          var isSel = btn.getAttribute('data-chat-bg') === bgKey;
+          btn.className = 'chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ' +
+            (isSel ? 'bg-[#00ffa3] text-[#07130f]' : 'bg-[#1b2230] text-slate-300 hover:text-white');
+        });
+      };
+
+      // 역할별 인라인 SVG 배지 생성
+      function getRoleBadgeHtml(role) {
+        if (!chatState.showBadges || role === 'viewer') return '';
+        if (role === 'streamer') {
+          return '<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-400 text-[#042318] mr-1.5 align-middle">스트리머</span>';
+        }
+        if (role === 'manager') {
+          return '<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-400 text-[#051d2e] mr-1.5 align-middle">매니저</span>';
+        }
+        if (role === 'sub') {
+          return '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-violet-500 text-white mr-1.5 align-middle" title="구독자">' +
+            '<svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>' +
+          '</span>';
+        }
+        return '';
+      }
+
+      // 개별 채팅 메시지 HTML 생성 (프리셋별 디테일 반영)
+      function buildChatBubbleElement(msg, animate) {
+        var wrapper = document.createElement('div');
+        var fontSpec = FONT_MAP[chatState.font] || FONT_MAP.pretendard;
+        var bgRgba = hexToRgba(chatState.bgColor, chatState.bgOpacity);
+        var accentSoft = hexToRgba(chatState.accentColor, 38);
+        var outlineCss = chatState.textOutline
+          ? '0 1px 3px rgba(0,0,0,0.85), 0 0 1px rgba(0,0,0,0.95)'
+          : 'none';
+
+        var extraClass = animate && chatState.entranceAnim ? ' chat-anim-enter' : '';
+        if (chatState.preset === 'pro-hologram') {
+          extraClass += ' preset-pro-hologram-msg';
+        }
+
+        wrapper.className = 'w-fit max-w-full transition-all duration-200' + extraClass;
+        wrapper.style.fontFamily = fontSpec.family;
+        wrapper.style.fontSize = chatState.fontSize + 'px';
+        wrapper.style.lineHeight = '1.48';
+        wrapper.style.color = chatState.textColor;
+        wrapper.style.backgroundColor = bgRgba;
+        wrapper.style.borderRadius = chatState.borderRadius + 'px';
+        wrapper.style.marginTop = chatState.msgGap + 'px';
+        wrapper.style.textShadow = outlineCss;
+        wrapper.style.backdropFilter = chatState.bgOpacity > 0 ? 'blur(10px)' : 'none';
+        wrapper.style.webkitBackdropFilter = chatState.bgOpacity > 0 ? 'blur(10px)' : 'none';
+        wrapper.style.padding = '10px 14px';
+        wrapper.style.wordBreak = 'break-word';
+
+        // 프리셋별 고유 테두리·장식 스타일
+        if (chatState.preset === 'clean-glass') {
+          wrapper.style.border = '1px solid ' + accentSoft;
+          wrapper.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.25)';
+        } else if (chatState.preset === 'pastel-bubble') {
+          wrapper.style.border = '2px solid ' + chatState.accentColor;
+          wrapper.style.boxShadow = '0 6px 18px ' + hexToRgba(chatState.accentColor, 24);
+          wrapper.style.padding = '11px 16px';
+        } else if (chatState.preset === 'neon-hud') {
+          wrapper.style.border = '1px solid ' + hexToRgba(chatState.accentColor, 35);
+          wrapper.style.borderLeft = '4px solid ' + chatState.accentColor;
+          wrapper.style.boxShadow = '0 0 16px ' + hexToRgba(chatState.accentColor, 20) + ', inset 0 0 12px ' + hexToRgba(chatState.accentColor, 8);
+        } else if (chatState.preset === 'pro-editorial') {
+          wrapper.style.borderTop = '1px solid ' + hexToRgba(chatState.accentColor, 55);
+          wrapper.style.borderBottom = '1px solid rgba(255,255,255,0.08)';
+          wrapper.style.borderLeft = '2px solid ' + chatState.accentColor;
+          wrapper.style.boxShadow = '0 8px 24px rgba(0,0,0,0.32)';
+          wrapper.style.padding = '11px 16px';
+        }
+
+        // 닉네임 영역 구성
+        var nickStyle = 'font-weight:800; color:' + chatState.nickColor + ';';
+        if (chatState.preset === 'pastel-bubble') {
+          nickStyle = 'font-weight:800; color:' + chatState.nickColor + '; background:' + chatState.accentColor + '; padding:2px 9px; border-radius:9999px; font-size:0.84em; display:inline-block; text-shadow:none;';
+        } else if (chatState.preset === 'pro-editorial') {
+          nickStyle = 'font-weight:700; color:' + chatState.nickColor + '; letter-spacing:0.06em; font-size:0.86em;';
+        }
+
+        var nickBlockStyle = chatState.nickNewline
+          ? 'display:block; margin-bottom:4px;'
+          : 'display:inline; margin-right:8px;';
+
+        var separator = (!chatState.nickNewline && chatState.preset !== 'pastel-bubble')
+          ? '<span style="opacity:0.45; margin-left:4px;">:</span>'
+          : '';
+
+        wrapper.innerHTML =
+          '<span style="' + nickBlockStyle + '">' +
+            getRoleBadgeHtml(msg.role) +
+            '<span style="' + nickStyle + '">' + escapeHtml(msg.nick) + '</span>' +
+            separator +
+          '</span>' +
+          '<span style="display:inline;">' + escapeHtml(msg.text) + '</span>';
+
+        return wrapper;
+      }
+
+      function renderChatFeed(animateLastOnly) {
+        var feed = document.getElementById('chat-preview-feed');
+        if (!feed) return;
+        feed.innerHTML = '';
+        chatMessages.forEach(function (m, idx) {
+          var shouldAnimate = animateLastOnly && idx === chatMessages.length - 1;
+          feed.appendChild(buildChatBubbleElement(m, shouldAnimate));
+        });
+        var stage = document.getElementById('chat-preview-stage');
+        if (stage) stage.scrollTop = stage.scrollHeight;
+      }
+
+      window.pushRandomChatMessage = function () {
+        var sample = SAMPLE_CHATS[sampleCursor % SAMPLE_CHATS.length];
+        sampleCursor++;
+        chatMessages.push({
+          role: sample.role,
+          nick: sample.nick,
+          text: sample.text
+        });
+        if (chatMessages.length > 18) {
+          chatMessages.shift();
+        }
+        var feed = document.getElementById('chat-preview-feed');
+        if (feed) {
+          if (feed.children.length >= 18) {
+            feed.removeChild(feed.firstChild);
+          }
+          feed.appendChild(buildChatBubbleElement(chatMessages[chatMessages.length - 1], true));
+          var stage = document.getElementById('chat-preview-stage');
+          if (stage) stage.scrollTop = stage.scrollHeight;
+        }
+      };
+
+      window.clearChatPreview = function () {
+        chatMessages = [];
+        renderChatFeed(false);
+        showToast('미리보기 채팅을 비웠습니다.', 'success');
+      };
+
+      window.toggleAutoChat = function () {
+        isAutoChatRunning = !isAutoChatRunning;
+        var btn = document.getElementById('btn-toggle-autochat');
+        if (isAutoChatRunning) {
+          btn.textContent = '자동 채팅 일시정지';
+          startAutoChatLoop();
+        } else {
+          btn.textContent = '자동 채팅 재생';
+          if (autoChatTimer) clearInterval(autoChatTimer);
+        }
+      };
+
+      function startAutoChatLoop() {
+        if (autoChatTimer) clearInterval(autoChatTimer);
+        autoChatTimer = setInterval(function () {
+          if (isAutoChatRunning && activeMainTab === 'chat') {
+            window.pushRandomChatMessage();
+          }
+        }, 2800);
+      }
+
+      // 실시간 OBS 사용자 지정 CSS 문자열 생성
+      function generateObsCssCode() {
+        var preset = getPresetById(chatState.preset);
+        var fontSpec = FONT_MAP[chatState.font] || FONT_MAP.pretendard;
+        var bgRgba = hexToRgba(chatState.bgColor, chatState.bgOpacity);
+        var accentBorder = hexToRgba(chatState.accentColor, 40);
+        var isChzzk = chatState.platform === 'chzzk';
+
+        var selContainer = isChzzk
+          ? '[class*="live_chatting_list_wrapper"], [class*="live_chatting_list_container"]'
+          : '#log, #chat_wrapper, .chat_container';
+        var selMsg = isChzzk
+          ? '[class*="live_chatting_message_chatting_message"], [class*="live_chatting_list_item"]'
+          : '#log > div, .chat_line, .chat-item';
+        var selNick = isChzzk
+          ? '[class*="live_chatting_username_nickname"], [class*="name_text"]'
+          : '.nick, .name, .username';
+        var selText = isChzzk
+          ? '[class*="live_chatting_message_text"]'
+          : '.message, .chat-msg, .text';
+        var selBadge = isChzzk
+          ? '[class*="badge_container"], [class*="live_chatting_username_icon"]'
+          : '.badge, .badges, .colon';
+
+        var extraBorderCss = '';
+        var extraNickCss = '';
+        if (chatState.preset === 'clean-glass') {
+          extraBorderCss =
+            '  border: 1px solid ' + accentBorder + ' !important;\n' +
+            '  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;\n';
+        } else if (chatState.preset === 'pastel-bubble') {
+          extraBorderCss =
+            '  border: 2px solid ' + chatState.accentColor + ' !important;\n' +
+            '  box-shadow: 0 6px 18px ' + hexToRgba(chatState.accentColor, 24) + ' !important;\n';
+          extraNickCss =
+            '  background: ' + chatState.accentColor + ' !important;\n' +
+            '  padding: 2px 10px !important;\n' +
+            '  border-radius: 9999px !important;\n' +
+            '  font-size: 0.85em !important;\n' +
+            '  text-shadow: none !important;\n';
+        } else if (chatState.preset === 'neon-hud') {
+          extraBorderCss =
+            '  border: 1px solid ' + hexToRgba(chatState.accentColor, 35) + ' !important;\n' +
+            '  border-left: 4px solid ' + chatState.accentColor + ' !important;\n' +
+            '  box-shadow: 0 0 16px ' + hexToRgba(chatState.accentColor, 20) + ' !important;\n';
+        } else {
+          // PRO 프리셋 미리보기용 마스킹 샘플 코드
+          extraBorderCss =
+            '  border: 1.5px solid ' + chatState.accentColor + ' !important;\n' +
+            '  /* PRO 테마 전용 애니메이션 및 레이어 효과 포함 */\n';
+        }
+
+        var css = '';
+        css += '/* ==================================================\n';
+        css += '   온에어킷 (ONAIRKIT) — OBS 사용자 지정 CSS\n';
+        css += '   테마: ' + preset.name + ' | 대상: ' + (isChzzk ? '치지직 (CHZZK)' : '범용 OBS') + '\n';
+        css += '================================================== */\n\n';
+
+        css += '@import url("' + fontSpec.importUrl + '");\n\n';
+
+        css += '/* 1. 배경 투명화 및 기본 스크롤바 숨김 */\n';
+        css += 'html, body, #root, ' + selContainer + ' {\n';
+        css += '  background: transparent !important;\n';
+        css += '  background-color: transparent !important;\n';
+        css += '  overflow: hidden !important;\n';
+        css += '  font-family: ' + fontSpec.family + ' !important;\n';
+        css += '}\n\n';
+
+        if (isChzzk) {
+          css += '/* 치지직 불필요한 상단 헤더·채팅 입력창 숨김 */\n';
+          css += '[class*="live_chatting_header"],\n';
+          css += '[class*="live_chatting_input"],\n';
+          css += '[class*="live_chatting_fixed_mission"],\n';
+          css += '[class*="live_chatting_ranking"] {\n';
+          css += '  display: none !important;\n';
+          css += '}\n\n';
+        }
+
+        css += '/* 2. 채팅 말풍선 카드 스타일 */\n';
+        css += selMsg + ' {\n';
+        css += '  display: block !important;\n';
+        css += '  width: fit-content !important;\n';
+        css += '  max-width: 96% !important;\n';
+        css += '  background-color: ' + bgRgba + ' !important;\n';
+        css += '  color: ' + chatState.textColor + ' !important;\n';
+        css += '  font-size: ' + chatState.fontSize + 'px !important;\n';
+        css += '  line-height: 1.48 !important;\n';
+        css += '  padding: 10px 14px !important;\n';
+        css += '  margin-bottom: ' + chatState.msgGap + 'px !important;\n';
+        css += '  border-radius: ' + chatState.borderRadius + 'px !important;\n';
+        if (chatState.bgOpacity > 0) {
+          css += '  backdrop-filter: blur(10px) !important;\n';
+          css += '  -webkit-backdrop-filter: blur(10px) !important;\n';
+        }
+        if (chatState.textOutline) {
+          css += '  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 1px rgba(0, 0, 0, 0.95) !important;\n';
+        } else {
+          css += '  text-shadow: none !important;\n';
+        }
+        css += extraBorderCss;
+        if (chatState.entranceAnim) {
+          css += '  animation: onairChatSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;\n';
+        }
+        css += '}\n\n';
+
+        css += '/* 3. 닉네임 & 본문 텍스트 */\n';
+        css += selNick + ' {\n';
+        css += '  color: ' + chatState.nickColor + ' !important;\n';
+        css += '  font-weight: 800 !important;\n';
+        if (chatState.nickNewline) {
+          css += '  display: inline-block !important;\n';
+          css += '  margin-bottom: 4px !important;\n';
+        } else {
+          css += '  margin-right: 8px !important;\n';
+        }
+        css += extraNickCss;
+        css += '}\n\n';
+
+        css += selText + ' {\n';
+        css += '  color: ' + chatState.textColor + ' !important;\n';
+        if (chatState.nickNewline) {
+          css += '  display: block !important;\n';
+        }
+        css += '  word-break: break-word !important;\n';
+        css += '}\n\n';
+
+        if (!chatState.showBadges) {
+          css += '/* 4. 배지 숨김 */\n';
+          css += selBadge + ' {\n';
+          css += '  display: none !important;\n';
+          css += '}\n\n';
+        }
+
+        if (chatState.entranceAnim) {
+          css += '/* 5. 채팅 등장 애니메이션 */\n';
+          css += '@keyframes onairChatSlideIn {\n';
+          css += '  0% { opacity: 0; transform: translateY(10px) scale(0.97); }\n';
+          css += '  100% { opacity: 1; transform: translateY(0) scale(1); }\n';
+          css += '}\n';
+        }
+
+        return css;
+      }
+
+      function updateGeneratedCSS() {
+        var preset = getPresetById(chatState.preset);
+        var codeBox = document.getElementById('css-output-box');
+        var overlay = document.getElementById('pro-lock-overlay');
+        var copyBtn = document.getElementById('btn-copy-css');
+
+        codeBox.textContent = generateObsCssCode();
+
+        if (preset.isPro) {
+          codeBox.classList.add('pro-code-blur');
+          overlay.classList.remove('hidden');
+          copyBtn.disabled = true;
+          copyBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#232b3a] text-slate-500 cursor-not-allowed';
+        } else {
+          codeBox.classList.remove('pro-code-blur');
+          overlay.classList.add('hidden');
+          copyBtn.disabled = false;
+          copyBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer';
+        }
+      }
+
+      window.copyGeneratedCSS = function () {
+        var preset = getPresetById(chatState.preset);
+        if (preset.isPro) {
+          showToast('PRO 테마는 텔레그램 문의 후 이용 가능합니다.', 'error');
+          return;
+        }
+        copyTextSafely(generateObsCssCode(), 'OBS CSS 코드가 클립보드에 복사되었습니다!');
+      };
+
+      /* -------------------------------------------------------------------
+         TAB B : 통합 위젯 렌더러 (미리보기 · 단독 모달 · ?obs=1 공용)
+      ------------------------------------------------------------------- */
+      function getWidgetShellStyle(visualStyle, accentColor, opacityPct) {
+        var op = opacityPct != null ? opacityPct : 82;
+        if (visualStyle === 'neon') {
+          return {
+            box: 'background:' + hexToRgba('#080c16', Math.max(op, 86)) + '; border:1.5px solid ' + accentColor + '; box-shadow:0 0 26px ' + hexToRgba(accentColor, 28) + ', inset 0 0 18px ' + hexToRgba(accentColor, 10) + '; border-radius:10px; color:#f1f7ff;',
+            subColor: '#9fb2cc',
+            trackBg: 'rgba(255,255,255,0.08)'
+          };
+        }
+        if (visualStyle === 'pastel') {
+          return {
+            box: 'background:' + hexToRgba('#fff7fb', Math.max(op, 92)) + '; border:2px solid ' + accentColor + '; box-shadow:0 12px 32px ' + hexToRgba(accentColor, 24) + '; border-radius:24px; color:#312036;',
+            subColor: '#6d5473',
+            trackBg: 'rgba(49,32,54,0.10)'
+          };
+        }
+        // 기본 glass
+        return {
+          box: 'background:' + hexToRgba('#101624', op) + '; border:1px solid rgba(255,255,255,0.14); box-shadow:0 16px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08); border-radius:20px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#f8fafc;',
+          subColor: '#94a3b8',
+          trackBg: 'rgba(255,255,255,0.10)'
+        };
+      }
+
+      function formatSeconds(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var r = s % 60;
+        var mm = String(m).padStart(2, '0');
+        var rr = String(r).padStart(2, '0');
+        if (h > 0) {
+          return String(h).padStart(2, '0') + ':' + mm + ':' + rr;
+        }
+        return mm + ':' + rr;
+      }
+
+      // 공용 위젯 HTML 빌드 함수
+      function buildWidgetHTML(type, cfg, timerSecRemaining) {
+        var theme = getWidgetShellStyle(cfg.style, cfg.accent, cfg.bgOpacity);
+
+        // 1) 방송 대기 타이머
+        if (type === 'timer') {
+          var totalSec = Math.max(1, (Number(cfg.minutes) || 10) * 60);
+          var rem = Math.max(0, timerSecRemaining);
+          var finished = rem <= 0;
+          var pct = Math.max(0, Math.min(100, (rem / totalSec) * 100));
+          var numSize = Math.max(32, Math.min(96, Number(cfg.fontSize) || 64));
+
+          return (
+            '<div class="w-full max-w-[700px] px-7 py-6 sm:px-9 sm:py-7 text-center transition-all" style="' + theme.box + '">' +
+              '<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide mb-3" style="background:' + hexToRgba(cfg.accent, 18) + '; color:' + cfg.accent + '; border:1px solid ' + hexToRgba(cfg.accent, 35) + ';">' +
+                '<span class="w-2 h-2 rounded-full live-dot" style="background:' + cfg.accent + ';"></span>' +
+                '<span>' + escapeHtml(cfg.title || '방송 시작까지') + '</span>' +
+              '</div>' +
+              (finished
+                ? '<div class="font-extrabold tracking-tight py-2 leading-tight" style="font-size:' + Math.round(numSize * 0.52) + 'px; color:' + cfg.accent + '; text-shadow:0 0 24px ' + hexToRgba(cfg.accent, 45) + ';">' + escapeHtml(cfg.finishText || 'ON AIR · 지금 바로 시작합니다!') + '</div>'
+                : '<div class="font-mono font-extrabold tracking-tight leading-none my-1" style="font-size:' + numSize + 'px; text-shadow:0 0 28px ' + hexToRgba(cfg.accent, 35) + ';">' + formatSeconds(rem) + '</div>'
+              ) +
+              '<p class="text-xs sm:text-sm font-medium mt-3" style="color:' + theme.subColor + ';">' + escapeHtml(cfg.subtitle || '') + '</p>' +
+              '<div class="w-full h-2 rounded-full overflow-hidden mt-5" style="background:' + theme.trackBg + ';">' +
+                '<div class="h-full rounded-full transition-all duration-700" style="width:' + pct.toFixed(2) + '%; background:' + cfg.accent + '; box-shadow:0 0 14px ' + hexToRgba(cfg.accent, 60) + ';"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        // 2) 공지 티커 바
+        if (type === 'notice') {
+          var rawItems = String(cfg.text || '공지 내용을 입력하세요').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+          if (rawItems.length === 0) rawItems = ['공지 내용을 입력해 주세요'];
+
+          var chunkHtml = rawItems.map(function (item) {
+            return '<span class="inline-flex items-center gap-4 px-5 text-sm sm:text-base font-bold whitespace-nowrap">' +
+              '<span>' + escapeHtml(item) + '</span>' +
+              '<span class="w-1.5 h-1.5 rounded-full opacity-75" style="background:' + cfg.accent + ';"></span>' +
+            '</span>';
+          }).join('');
+
+          var duration = Math.max(6, Math.min(60, Number(cfg.speed) || 22));
+          var isPastel = cfg.style === 'pastel';
+          var badgeTextColor = isPastel ? '#ffffff' : '#090d14';
+
+          return (
+            '<div class="w-full max-w-[960px] flex items-center overflow-hidden p-2 sm:p-2.5" style="' + theme.box + '">' +
+              '<div class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold tracking-wider uppercase z-10 shadow-md" style="background:' + cfg.accent + '; color:' + badgeTextColor + ';">' +
+                '<span class="w-2 h-2 rounded-full live-dot" style="background:' + badgeTextColor + ';"></span>' +
+                '<span>' + escapeHtml(cfg.badge || 'NOTICE') + '</span>' +
+              '</div>' +
+              '<div class="flex-1 overflow-hidden ml-2 relative" style="mask-image:linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image:linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);">' +
+                '<div class="marquee-track" style="--marquee-duration:' + duration + 's;">' +
+                  '<div class="flex items-center">' + chunkHtml + chunkHtml + '</div>' +
+                  '<div class="flex items-center" aria-hidden="true">' + chunkHtml + chunkHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        // 3) 목표 게이지
+        var current = Math.max(0, Number(cfg.current) || 0);
+        var target = Math.max(1, Number(cfg.target) || 100);
+        var pctRaw = Math.round((current / target) * 100);
+        var pctBar = Math.min(100, (current / target) * 100);
+        var isReached = current >= target;
+        var unit = cfg.unit != null ? cfg.unit : '명';
+
+        return (
+          '<div class="w-full max-w-[640px] px-6 py-5 sm:px-7 sm:py-6" style="' + theme.box + '">' +
+            '<div class="flex items-end justify-between gap-3 mb-3">' +
+              '<div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="text-sm sm:text-base font-extrabold tracking-tight">' + escapeHtml(cfg.title || '오늘의 목표') + '</span>' +
+                  (isReached
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase" style="background:' + cfg.accent + '; color:#07130f;">달성 완료!</span>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-baseline gap-1.5 font-mono">' +
+                '<span class="text-xl sm:text-2xl font-extrabold" style="color:' + cfg.accent + ';">' + current.toLocaleString() + '</span>' +
+                '<span class="text-xs sm:text-sm font-semibold" style="color:' + theme.subColor + ';">/ ' + target.toLocaleString() + escapeHtml(unit) + '</span>' +
+                '<span class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-extrabold" style="background:' + hexToRgba(cfg.accent, 18) + '; color:' + cfg.accent + ';">' + pctRaw + '%</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="w-full h-6 rounded-full overflow-hidden p-1" style="background:' + theme.trackBg + ';">' +
+              '<div class="h-full rounded-full transition-all duration-500 ' + (cfg.shimmer ? 'goal-shimmer-bar' : '') + '" style="width:' + pctBar.toFixed(2) + '%; background:linear-gradient(90deg, ' + cfg.accent + ', ' + hexToRgba(cfg.accent, 80) + '); box-shadow:0 0 18px ' + hexToRgba(cfg.accent, 55) + ';"></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* -------------------------------------------------------------------
+         TAB B 컨트롤 및 상태 동기화
+      ------------------------------------------------------------------- */
+      window.setWidgetType = function (type) {
+        widgetState.type = type;
+
+        ['timer', 'notice', 'goal'].forEach(function (t) {
+          var btn = document.getElementById('wtype-btn-' + t);
+          var cfgPanel = document.getElementById('wcfg-' + t);
+          var bar = document.getElementById('wbar-' + t + '-controls');
+          var isSel = t === type;
+
+          btn.className = 'flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ' +
+            (isSel
+              ? 'bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50 shadow-[0_0_16px_rgba(0,255,163,0.16)]'
+              : 'bg-[#0b0e14] text-slate-400 border-[#232b3a] hover:text-white');
+
+          cfgPanel.classList.toggle('hidden', !isSel);
+          if (bar) {
+            bar.classList.toggle('hidden', !isSel);
+            if (isSel) bar.classList.add('flex');
+            else bar.classList.remove('flex');
+          }
+        });
+
+        var sizeMap = {
+          timer: '권장 크기: 760 × 280',
+          notice: '권장 크기: 1200 × 96',
+          goal: '권장 크기: 680 × 150'
+        };
+        document.getElementById('widget-size-badge').textContent = sizeMap[type] || '권장 크기: 800 × 260';
+
+        syncWidgetStyleButtons();
+        renderWidgetPreview();
+        updateWidgetUrlField();
+      };
+
+      function syncWidgetStyleButtons() {
+        document.querySelectorAll('.wstyle-btn').forEach(function (btn) {
+          var pair = btn.getAttribute('data-wstyle').split('-');
+          var wType = pair[0];
+          var styleName = pair[1];
+          var isSel = widgetState[wType] && widgetState[wType].style === styleName;
+          btn.className = 'wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ' +
+            (isSel
+              ? 'bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50'
+              : 'bg-[#0b0e14] text-slate-400 border-[#232b3a] hover:text-white');
+        });
+      }
+
+      window.updateWidgetProp = function (wType, prop, value) {
+        widgetState[wType][prop] = value;
+
+        // UI 라벨 동기화
+        if (wType === 'timer') {
+          if (prop === 'minutes') document.getElementById('val-wt-minutes').textContent = value + '분';
+          if (prop === 'fontSize') document.getElementById('val-wt-fontSize').textContent = value + 'px';
+          if (prop === 'accent') document.getElementById('hex-wt-accent').textContent = value;
+        } else if (wType === 'notice') {
+          if (prop === 'speed') document.getElementById('val-wn-speed').textContent = value + '초';
+          if (prop === 'bgOpacity') document.getElementById('val-wn-bgOpacity').textContent = value + '%';
+          if (prop === 'accent') document.getElementById('hex-wn-accent').textContent = value;
+        } else if (wType === 'goal') {
+          if (prop === 'accent') document.getElementById('hex-wg-accent').textContent = value;
+        }
+
+        if (prop === 'style') syncWidgetStyleButtons();
+
+        renderWidgetPreview();
+        updateWidgetUrlField();
+      };
+
+      window.bumpGoalValue = function (delta) {
+        var next = Math.max(0, (Number(widgetState.goal.current) || 0) + delta);
+        widgetState.goal.current = next;
+        document.getElementById('wg-current').value = next;
+        renderWidgetPreview();
+        updateWidgetUrlField();
+      };
+
+      window.setWidgetPreviewBg = function (bgKey) {
+        widgetState.previewBg = bgKey;
+        var stage = document.getElementById('widget-preview-stage');
+        stage.classList.remove('stage-bg-dark-game', 'stage-bg-light', 'stage-bg-checker');
+        stage.classList.add('stage-bg-' + bgKey);
+
+        document.querySelectorAll('.widget-bg-pill').forEach(function (btn) {
+          var isSel = btn.getAttribute('data-widget-bg') === bgKey;
+          btn.className = 'widget-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ' +
+            (isSel ? 'bg-[#00ffa3] text-[#07130f]' : 'bg-[#1b2230] text-slate-300 hover:text-white');
+        });
+      };
+
+      function renderWidgetPreview() {
+        var mount = document.getElementById('widget-preview-mount');
+        if (!mount) return;
+        var t = widgetState.type;
+        var html = buildWidgetHTML(t, widgetState[t], previewTimerRemaining);
+        mount.innerHTML = html;
+
+        // 단독 모달이 열려 있으면 동시 갱신
+        var modal = document.getElementById('standalone-overlay-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          document.getElementById('standalone-modal-mount').innerHTML = html;
+        }
+      }
+
+      // 프리뷰 타이머 인터벌 제어
+      function startPreviewTimerLoop() {
+        if (previewTimerInterval) clearInterval(previewTimerInterval);
+        previewTimerInterval = setInterval(function () {
+          if (previewTimerRunning && previewTimerRemaining > 0) {
+            previewTimerRemaining--;
+            if (widgetState.type === 'timer') {
+              renderWidgetPreview();
+            }
+          }
+        }, 1000);
+      }
+
+      window.togglePreviewTimer = function () {
+        previewTimerRunning = !previewTimerRunning;
+        document.getElementById('btn-timer-playpause').textContent = previewTimerRunning ? '일시정지' : '다시 시작';
+      };
+
+      window.resetPreviewTimer = function () {
+        previewTimerRemaining = (Number(widgetState.timer.minutes) || 10) * 60;
+        previewTimerRunning = true;
+        document.getElementById('btn-timer-playpause').textContent = '일시정지';
+        renderWidgetPreview();
+      };
+
+      window.testTimerFinish = function () {
+        previewTimerRemaining = 0;
+        renderWidgetPreview();
+      };
+
+      // OBS 브라우저 소스용 URL 생성
+      function buildObsWidgetUrl() {
+        var params = new URLSearchParams();
+        var t = widgetState.type;
+        var cfg = widgetState[t];
+
+        params.set('obs', '1');
+        params.set('type', t);
+
+        if (t === 'timer') {
+          params.set('title', cfg.title);
+          params.set('sub', cfg.subtitle);
+          params.set('min', String(cfg.minutes));
+          params.set('fin', cfg.finishText);
+          params.set('style', cfg.style);
+          params.set('accent', cfg.accent);
+          params.set('fs', String(cfg.fontSize));
+        } else if (t === 'notice') {
+          params.set('badge', cfg.badge);
+          params.set('text', cfg.text);
+          params.set('speed', String(cfg.speed));
+          params.set('style', cfg.style);
+          params.set('accent', cfg.accent);
+          params.set('op', String(cfg.bgOpacity));
+        } else if (t === 'goal') {
+          params.set('title', cfg.title);
+          params.set('cur', String(cfg.current));
+          params.set('tar', String(cfg.target));
+          params.set('unit', cfg.unit);
+          params.set('style', cfg.style);
+          params.set('accent', cfg.accent);
+          params.set('shim', cfg.shimmer ? '1' : '0');
+        }
+
+        var origin = window.location.origin;
+        var pathname = window.location.pathname || '/';
+        var base = (!origin || origin === 'null' || window.location.protocol === 'about:' || window.location.protocol === 'file:')
+          ? 'https://onairkit.pages.dev/'
+          : (origin + pathname);
+
+        return base + '?' + params.toString();
+      }
+
+      function updateWidgetUrlField() {
+        var input = document.getElementById('widget-obs-url');
+        if (input) input.value = buildObsWidgetUrl();
+      }
+
+      window.copyWidgetUrl = function () {
+        copyTextSafely(buildObsWidgetUrl(), 'OBS 브라우저 소스 URL이 복사되었습니다!');
+      };
+
+      // 풀스크린 OBS 단독 화면 미리보기 모달
+      window.openStandaloneOverlayModal = function () {
+        var modal = document.getElementById('standalone-overlay-modal');
+        modal.classList.remove('hidden');
+        renderWidgetPreview();
+      };
+
+      window.closeStandaloneOverlayModal = function () {
+        document.getElementById('standalone-overlay-modal').classList.add('hidden');
+      };
+
+      window.setModalBg = function (bgKey) {
+        var modal = document.getElementById('standalone-overlay-modal');
+        modal.classList.remove('stage-bg-checker', 'stage-bg-dark-game', 'stage-bg-chromakey');
+        modal.classList.add('stage-bg-' + bgKey);
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          window.closeStandaloneOverlayModal();
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         실제 OBS 브라우저 소스 단독 렌더링 모드 (?obs=1) 실행기
+      ------------------------------------------------------------------- */
+      function initObsStandaloneMode() {
+        var params = new URLSearchParams(window.location.search);
+        var type = params.get('type') || 'timer';
+        var root = document.getElementById('obs-standalone-root');
+        if (!root) return;
+
+        if (type === 'timer') {
+          var cfg = {
+            title: params.get('title') || '방송 시작까지',
+            subtitle: params.get('sub') || '잠시 후 방송이 시작됩니다',
+            minutes: Math.max(1, Math.min(180, Number(params.get('min')) || 10)),
+            finishText: params.get('fin') || 'ON AIR · 지금 바로 시작합니다!',
+            style: params.get('style') || 'glass',
+            accent: params.get('accent') || '#00ffa3',
+            fontSize: Math.max(24, Math.min(120, Number(params.get('fs')) || 64))
+          };
+          var remaining = cfg.minutes * 60;
+          root.innerHTML = buildWidgetHTML('timer', cfg, remaining);
+          setInterval(function () {
+            if (remaining > 0) {
+              remaining--;
+              root.innerHTML = buildWidgetHTML('timer', cfg, remaining);
+            }
+          }, 1000);
+          return;
+        }
+
+        if (type === 'notice') {
+          var nCfg = {
+            badge: params.get('badge') || 'NOTICE',
+            text: params.get('text') || '공지 내용을 입력하세요',
+            speed: Math.max(6, Math.min(60, Number(params.get('speed')) || 22)),
+            style: params.get('style') || 'glass',
+            accent: params.get('accent') || '#7c5cff',
+            bgOpacity: Math.max(10, Math.min(100, Number(params.get('op')) || 85))
+          };
+          root.innerHTML = buildWidgetHTML('notice', nCfg, 0);
+          return;
+        }
+
+        var gCfg = {
+          title: params.get('title') || '오늘의 팔로워 목표',
+          current: Math.max(0, Number(params.get('cur')) || 0),
+          target: Math.max(1, Number(params.get('tar')) || 100),
+          unit: params.get('unit') != null ? params.get('unit') : '명',
+          style: params.get('style') || 'glass',
+          accent: params.get('accent') || '#00ffa3',
+          shimmer: params.get('shim') !== '0'
+        };
+        root.innerHTML = buildWidgetHTML('goal', gCfg, 0);
+      }
+
+      /* -------------------------------------------------------------------
+         앱 초기 부트스트랩
+      ------------------------------------------------------------------- */
+      function bootstrap() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('obs') === '1') {
+            document.documentElement.classList.add('obs-render-mode');
+            initObsStandaloneMode();
+            return;
+          }
+        } catch (e) {}
+
+        // 스튜디오 모드 초기화
+        window.switchMainTab('chat');
+        renderPresetCards();
+        syncChatControlsToUI();
+        window.setChatPreviewBg('dark-game');
+
+        // 초기 샘플 채팅 5개 채우기
+        for (var i = 0; i < 5; i++) {
+          var sample = SAMPLE_CHATS[sampleCursor % SAMPLE_CHATS.length];
+          sampleCursor++;
+          chatMessages.push({ role: sample.role, nick: sample.nick, text: sample.text });
+        }
+        renderChatFeed(false);
+        updateGeneratedCSS();
+        startAutoChatLoop();
+
+        // 탭 B 위젯 초기화
+        window.setWidgetType('timer');
+        window.setWidgetPreviewBg('dark-game');
+        startPreviewTimerLoop();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
