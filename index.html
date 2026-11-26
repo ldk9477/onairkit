@@ -57,9 +57,6 @@
   </script>
 
   <style>
-    /* =========================================================
-       기본 스튜디오 테마 및 스크롤바·인터랙션 유틸리티
-    ========================================================= */
     :root {
       color-scheme: dark;
     }
@@ -139,7 +136,7 @@
       cursor: pointer;
     }
 
-    /* 컬러 피커 깔끔하게 정리 */
+    /* 컬러 피커 */
     input[type="color"].studio-color {
       -webkit-appearance: none;
       border: none;
@@ -181,18 +178,10 @@
       background-position: 0 0, 0 11px, 11px -11px, -11px 0;
     }
 
-    /* =========================================================
-       채팅 및 위젯 애니메이션 Keyframes
-    ========================================================= */
+    /* 채팅 및 위젯 애니메이션 */
     @keyframes onairChatIn {
-      0% {
-        opacity: 0;
-        transform: translateY(10px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-anim-enter {
       animation: onairChatIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -219,6 +208,26 @@
       background-size: 300% 300%;
       animation: holoBorderShift 5s ease infinite;
       opacity: 0.9;
+    }
+
+    /* PRO 위젯 홀로그램 애니메이션 테두리 (overflow-hidden 호환) */
+    @keyframes holoWidgetBorder {
+      0% { background-position: 0% 0%, 0% 50%; }
+      50% { background-position: 0% 0%, 100% 50%; }
+      100% { background-position: 0% 0%, 0% 50%; }
+    }
+    .widget-pro-hologram {
+      border: 2px solid transparent !important;
+      background-image:
+        linear-gradient(rgba(16, 15, 34, 0.88), rgba(16, 15, 34, 0.88)),
+        linear-gradient(120deg, #00ffa3, #7c5cff, #ff6bcb, #38bdf8, #00ffa3) !important;
+      background-origin: border-box !important;
+      background-clip: padding-box, border-box !important;
+      background-size: 100% 100%, 300% 300% !important;
+      animation: holoWidgetBorder 5s ease infinite !important;
+      box-shadow: 0 14px 36px rgba(124, 92, 255, 0.30), inset 0 0 22px rgba(0, 255, 163, 0.08) !important;
+      border-radius: 20px !important;
+      color: #f5f3ff !important;
     }
 
     /* 공지 티커 바 마키 애니메이션 */
@@ -295,7 +304,7 @@
           <div class="leading-tight">
             <div class="flex items-center gap-2">
               <span class="text-lg font-extrabold tracking-tight text-white group-hover:text-[#00ffa3] transition-colors">온에어킷</span>
-              <span class="px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>
+              <span id="header-tier-badge" class="px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>
             </div>
             <p class="text-[11px] font-medium tracking-[0.14em] text-slate-400">ONAIRKIT</p>
           </div>
@@ -319,14 +328,24 @@
           </button>
         </nav>
 
-        <!-- 우측 수익화 CTA 버튼 -->
-        <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
-          class="order-2 md:order-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8b6eff] hover:to-[#6d52ff] border border-white/15 shadow-[0_0_24px_rgba(124,92,255,0.35)] transition-all active:scale-95">
-          <svg class="w-4 h-4 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-          </svg>
-          <span>PRO · 커스텀 문의</span>
-        </a>
+        <!-- 우측 PRO 코드 입력 + 텔레그램 문의 버튼 -->
+        <div class="order-2 md:order-3 flex items-center gap-2">
+          <button id="btn-header-pro-code" type="button" onclick="openProModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#00ffa3] bg-[#00ffa3]/10 hover:bg-[#00ffa3]/20 border border-[#00ffa3]/35 transition-all active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            <span id="btn-header-pro-label">PRO 코드 입력</span>
+          </button>
+
+          <a href="https://t.me/LESSS11dd" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8b6eff] hover:to-[#6d52ff] border border-white/15 shadow-[0_0_24px_rgba(124,92,255,0.35)] transition-all active:scale-95">
+            <svg class="w-4 h-4 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            <span>PRO · 커스텀 문의</span>
+          </a>
+        </div>
       </div>
     </header>
 
@@ -351,12 +370,10 @@
                 </h2>
                 <p class="text-xs text-slate-400 mt-0.5">클릭 한 번으로 검증된 방송 디자인을 바로 적용하세요</p>
               </div>
-              <span class="text-[11px] font-semibold text-slate-400">3 무료 · 2 PRO</span>
+              <span id="preset-count-label" class="text-[11px] font-semibold text-slate-400">3 무료 · 2 PRO</span>
             </div>
 
-            <div id="chat-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-              <!-- JS로 프리셋 카드 렌더링 -->
-            </div>
+            <div id="chat-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5"></div>
           </div>
 
           <!-- 2. 플랫폼 및 폰트 설정 -->
@@ -366,7 +383,6 @@
               플랫폼 &amp; 타이포그래피
             </h2>
 
-            <!-- 플랫폼 선택 -->
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-2">대상 플랫폼 (CSS 선택자 자동 맞춤)</label>
               <div class="grid grid-cols-2 gap-2">
@@ -381,7 +397,6 @@
               </div>
             </div>
 
-            <!-- 폰트 선택 -->
             <div>
               <label for="chat-font-select" class="block text-xs font-semibold text-slate-300 mb-2">채팅 폰트</label>
               <select id="chat-font-select" onchange="updateChatControl('font', this.value)"
@@ -401,7 +416,6 @@
               레이아웃 &amp; 크기 미세조정
             </h2>
 
-            <!-- 글자 크기 -->
             <div>
               <div class="flex justify-between text-xs mb-1.5">
                 <span class="text-slate-300 font-medium">글자 크기</span>
@@ -411,7 +425,6 @@
                 oninput="updateChatControl('fontSize', Number(this.value))" />
             </div>
 
-            <!-- 배경 투명도 -->
             <div>
               <div class="flex justify-between text-xs mb-1.5">
                 <span class="text-slate-300 font-medium">말풍선 배경 투명도</span>
@@ -421,7 +434,6 @@
                 oninput="updateChatControl('bgOpacity', Number(this.value))" />
             </div>
 
-            <!-- 모서리 둥글기 -->
             <div>
               <div class="flex justify-between text-xs mb-1.5">
                 <span class="text-slate-300 font-medium">모서리 둥글기</span>
@@ -431,7 +443,6 @@
                 oninput="updateChatControl('borderRadius', Number(this.value))" />
             </div>
 
-            <!-- 메시지 간격 -->
             <div>
               <div class="flex justify-between text-xs mb-1.5">
                 <span class="text-slate-300 font-medium">메시지 간격</span>
@@ -449,7 +460,6 @@
               컬러 팔레트 &amp; 표시 옵션
             </h2>
 
-            <!-- 컬러 피커 4종 -->
             <div class="grid grid-cols-2 gap-3">
               <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer hover:border-slate-600 transition-colors">
                 <div>
@@ -488,7 +498,6 @@
               </label>
             </div>
 
-            <!-- 토글 스위치 4종 -->
             <div class="space-y-2.5 pt-1">
               <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e14]/70 border border-[#232b3a] cursor-pointer">
                 <span class="text-xs font-medium text-slate-200">닉네임 줄바꿈 표시</span>
@@ -526,7 +535,6 @@
 
           <!-- 실시간 채팅 프리뷰 스테이지 -->
           <div class="rounded-2xl bg-[#141923] border border-[#232b3a] overflow-hidden">
-            <!-- 스테이지 상단 컨트롤 바 -->
             <div class="px-4 py-3 border-b border-[#232b3a] flex flex-wrap items-center justify-between gap-2.5 bg-[#10151f]">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#00ffa3] live-dot"></span>
@@ -534,7 +542,6 @@
                 <span id="active-preset-pill" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/25">클린 글래스</span>
               </div>
 
-              <!-- 배경 전환 필 버튼 -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-chat-bg="dark-game" onclick="setChatPreviewBg('dark-game')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">어두운 게임화면</button>
                 <button type="button" data-chat-bg="light" onclick="setChatPreviewBg('light')" class="chat-bg-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer">밝은 화면</button>
@@ -543,7 +550,6 @@
               </div>
             </div>
 
-            <!-- 시뮬레이션 액션 툴바 -->
             <div class="px-4 py-2.5 border-b border-[#232b3a]/70 flex flex-wrap items-center justify-between gap-2 bg-[#141923]">
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="pushRandomChatMessage()"
@@ -562,15 +568,11 @@
               <span class="text-[11px] text-slate-400">OBS 브라우저 소스 권장 너비: 420~500px</span>
             </div>
 
-            <!-- 채팅 렌더링 캔버스 -->
             <div id="chat-preview-stage" class="stage-bg-dark-game relative h-[410px] sm:h-[440px] p-4 sm:p-6 overflow-y-auto flex flex-col justify-end">
-              <!-- 실제 게임 화면 느낌의 은은한 모의 UI 워터마크 (어두운 게임화면일 때만 표시) -->
               <div id="mock-game-hud" class="pointer-events-none absolute top-4 left-4 flex items-center gap-2 opacity-35">
                 <span class="px-2 py-0.5 rounded bg-black/60 text-[10px] font-mono text-white border border-white/10">1080p 60fps</span>
                 <span class="px-2 py-0.5 rounded bg-red-500/80 text-[10px] font-bold text-white">LIVE</span>
               </div>
-
-              <!-- 채팅 메시지 피드 -->
               <div id="chat-preview-feed" class="w-full max-w-[460px] flex flex-col relative z-10"></div>
             </div>
           </div>
@@ -598,7 +600,7 @@
             <div class="relative">
               <pre id="css-output-box" class="p-4 sm:p-5 bg-[#090c11] text-[12px] leading-relaxed font-mono text-emerald-300/90 overflow-x-auto max-h-[260px] overflow-y-auto"></pre>
 
-              <!-- PRO 테마 선택 시 표시되는 전환 카드 오버레이 -->
+              <!-- PRO 테마 선택 시 표시되는 잠금 해제/구매 카드 오버레이 -->
               <div id="pro-lock-overlay" class="hidden absolute inset-0 flex items-center justify-center p-4 bg-[#0b0e14]/75 backdrop-blur-sm">
                 <div class="max-w-md w-full rounded-2xl bg-gradient-to-br from-[#191d2e] to-[#121622] border border-[#7c5cff]/50 p-5 text-center shadow-[0_12px_40px_rgba(124,92,255,0.28)]">
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7c5cff]/20 border border-[#7c5cff]/40 text-[#c4b5fd] text-[11px] font-bold mb-2.5">
@@ -607,22 +609,23 @@
                     </svg>
                     PRO 프리미엄 테마
                   </div>
-                  <h4 class="text-base font-extrabold text-white">PRO 테마 팩 / 채널 맞춤 커스텀</h4>
+                  <h4 class="text-base font-extrabold text-white">PRO 해제 코드로 바로 잠금 해제</h4>
                   <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                    지금 미리보기 중인 고급 효과(홀로그램 테두리·에디토리얼 레이아웃)와<br class="hidden sm:inline" />
-                    방송 컨셉 맞춤 전용 오버레이를 즉시 적용할 수 있습니다.
+                    구매하신 PRO 해제 코드를 입력하면 지금 보고 계신 홀로그램·에디토리얼 테마와<br class="hidden sm:inline" />
+                    PRO OBS 위젯 스타일이 즉시 열립니다.
                   </p>
                   <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                    <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8d71ff] hover:to-[#6d52ff] shadow-lg transition-all">
-                      <span>텔레그램에서 바로 문의하기</span>
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                      </svg>
+                    <button type="button" onclick="openProModal()"
+                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold text-[#07130f] bg-[#00ffa3] hover:bg-[#33ffb6] shadow-lg transition-all cursor-pointer">
+                      <span>PRO 코드 입력하기</span>
+                    </button>
+                    <a href="https://t.me/LESSS11dd" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8d71ff] hover:to-[#6d52ff] shadow-lg transition-all">
+                      <span>텔레그램 구매 문의</span>
                     </a>
                     <button type="button" onclick="applyChatPreset('clean-glass')"
-                      class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-[#1f2738] hover:bg-[#2a344a] transition-colors cursor-pointer">
-                      무료 테마로 돌아가기
+                      class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-[#1f2738] hover:bg-[#2a344a] transition-colors cursor-pointer">
+                      무료 테마로
                     </button>
                   </div>
                 </div>
@@ -700,7 +703,6 @@
             </div>
           </div>
 
-          <!-- 2. 위젯별 세부 설정 패널 -->
           <!-- [B-1] 방송 대기 타이머 설정 -->
           <div id="wcfg-timer" class="rounded-2xl bg-[#141923] border border-[#232b3a] p-4 sm:p-5 space-y-4">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -744,6 +746,10 @@
                 <button type="button" data-wstyle="timer-glass" onclick="updateWidgetProp('timer', 'style', 'glass')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">글래스</button>
                 <button type="button" data-wstyle="timer-neon" onclick="updateWidgetProp('timer', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
                 <button type="button" data-wstyle="timer-pastel" onclick="updateWidgetProp('timer', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <button type="button" data-wstyle="timer-hologram" onclick="updateWidgetProp('timer', 'style', 'hologram')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">홀로그램 <span class="wpro-tag text-[10px]">PRO</span></button>
+                <button type="button" data-wstyle="timer-editorial" onclick="updateWidgetProp('timer', 'style', 'editorial')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">에디토리얼 <span class="wpro-tag text-[10px]">PRO</span></button>
               </div>
             </div>
 
@@ -813,6 +819,10 @@
                 <button type="button" data-wstyle="notice-neon" onclick="updateWidgetProp('notice', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
                 <button type="button" data-wstyle="notice-pastel" onclick="updateWidgetProp('notice', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
               </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <button type="button" data-wstyle="notice-hologram" onclick="updateWidgetProp('notice', 'style', 'hologram')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">홀로그램 <span class="wpro-tag text-[10px]">PRO</span></button>
+                <button type="button" data-wstyle="notice-editorial" onclick="updateWidgetProp('notice', 'style', 'editorial')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">에디토리얼 <span class="wpro-tag text-[10px]">PRO</span></button>
+              </div>
             </div>
 
             <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#232b3a] cursor-pointer">
@@ -867,6 +877,10 @@
                 <button type="button" data-wstyle="goal-neon" onclick="updateWidgetProp('goal', 'style', 'neon')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">네온 HUD</button>
                 <button type="button" data-wstyle="goal-pastel" onclick="updateWidgetProp('goal', 'style', 'pastel')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">파스텔</button>
               </div>
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <button type="button" data-wstyle="goal-hologram" onclick="updateWidgetProp('goal', 'style', 'hologram')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">홀로그램 <span class="wpro-tag text-[10px]">PRO</span></button>
+                <button type="button" data-wstyle="goal-editorial" onclick="updateWidgetProp('goal', 'style', 'editorial')" class="wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer">에디토리얼 <span class="wpro-tag text-[10px]">PRO</span></button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -907,9 +921,7 @@
               </div>
             </div>
 
-            <!-- 인터랙션 툴바 -->
             <div class="px-4 py-2.5 border-b border-[#232b3a]/70 flex flex-wrap items-center justify-between gap-2 bg-[#141923]">
-              <!-- 타이머 테스트 버튼 -->
               <div id="wbar-timer-controls" class="flex flex-wrap items-center gap-2">
                 <button id="btn-timer-playpause" type="button" onclick="togglePreviewTimer()"
                   class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00ffa3]/15 text-[#00ffa3] hover:bg-[#00ffa3]/25 border border-[#00ffa3]/30 transition-all cursor-pointer">
@@ -925,19 +937,16 @@
                 </button>
               </div>
 
-              <!-- 공지 바 안내 -->
               <div id="wbar-notice-controls" class="hidden items-center gap-2 text-xs text-slate-400">
                 <span>끊김 없이 무한 루프되는 마키 애니메이션으로 OBS에 출력됩니다.</span>
               </div>
 
-              <!-- 목표 게이지 테스트 버튼 -->
               <div id="wbar-goal-controls" class="hidden flex-wrap items-center gap-2">
                 <button type="button" onclick="bumpGoalValue(-5)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#1b2230] text-slate-200 hover:bg-[#263044] border border-[#2c374c] cursor-pointer">-5</button>
                 <button type="button" onclick="bumpGoalValue(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#00ffa3]/15 text-[#00ffa3] hover:bg-[#00ffa3]/25 border border-[#00ffa3]/30 cursor-pointer">+1 테스트</button>
                 <button type="button" onclick="bumpGoalValue(10)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#7c5cff]/20 text-[#c4b5fd] hover:bg-[#7c5cff]/30 border border-[#7c5cff]/35 cursor-pointer">+10 테스트</button>
               </div>
 
-              <!-- 단독 오버레이 미리보기 버튼 -->
               <button type="button" onclick="openStandaloneOverlayModal()"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1b2230] text-white hover:bg-[#263147] border border-[#32405a] transition-all cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-[#00ffa3]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -947,7 +956,6 @@
               </button>
             </div>
 
-            <!-- 실제 위젯 렌더링 캔버스 -->
             <div id="widget-preview-stage" class="stage-bg-dark-game min-h-[340px] sm:min-h-[370px] p-5 sm:p-8 flex items-center justify-center overflow-hidden">
               <div id="widget-preview-mount" class="w-full flex items-center justify-center"></div>
             </div>
@@ -962,20 +970,31 @@
                   <span id="widget-size-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">권장 크기: 760 × 280</span>
                 </h3>
                 <p class="text-xs text-slate-400 mt-1">
-                  서버 저장 없이 모든 설정값이 URL에 담깁니다. Cloudflare Pages 배포 후 OBS 브라우저 소스에 붙여넣으면 <strong class="text-slate-200">투명 배경의 위젯만 단독 렌더링</strong>됩니다.
+                  서버 저장 없이 모든 설정값이 URL에 담깁니다. OBS 브라우저 소스에 붙여넣으면 <strong class="text-slate-200">투명 배경의 위젯만 단독 렌더링</strong>됩니다.
                 </p>
+              </div>
+            </div>
+
+            <!-- PRO 위젯 스타일 잠금 안내 바 -->
+            <div id="widget-pro-lock-bar" class="hidden rounded-xl bg-[#1a1830] border border-[#7c5cff]/45 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-200">
+                <span class="font-extrabold text-[#c4b5fd]">PRO 위젯 스타일 미리보기 중</span> · PRO 해제 코드를 입력하면 전용 OBS URL을 복사할 수 있습니다.
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openProModal()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] cursor-pointer">PRO 코드 입력</button>
+                <a href="https://t.me/LESSS11dd" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#7c5cff] text-white hover:bg-[#8d71ff]">구매 문의</a>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
               <input id="widget-obs-url" type="text" readonly
                 class="flex-1 rounded-xl bg-[#090c11] border border-[#232b3a] px-3.5 py-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-[#00ffa3]" />
-              <button type="button" onclick="copyWidgetUrl()"
+              <button id="btn-copy-widget-url" type="button" onclick="copyWidgetUrl()"
                 class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
                 </svg>
-                <span>OBS 브라우저 URL 복사</span>
+                <span id="btn-copy-widget-label">OBS 브라우저 URL 복사</span>
               </button>
             </div>
 
@@ -993,7 +1012,6 @@
       ================================================================ -->
       <section class="mt-8">
         <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#17142b] via-[#1c1738] to-[#131b2c] border border-[#7c5cff]/40 p-6 sm:p-7 shadow-[0_12px_40px_rgba(124,92,255,0.16)]">
-          <!-- 은은한 배경 글로우 -->
           <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#7c5cff]/20 blur-3xl"></div>
           <div class="pointer-events-none absolute -bottom-20 left-10 w-60 h-60 rounded-full bg-[#00ffa3]/12 blur-3xl"></div>
 
@@ -1011,7 +1029,7 @@
               </p>
             </div>
 
-            <a href="https://t.me/+_jRGhnoN5iI0YTI1" target="_blank" rel="noopener noreferrer"
+            <a href="https://t.me/LESSS11dd" target="_blank" rel="noopener noreferrer"
               class="shrink-0 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-[#7c5cff] to-[#5b3ff5] hover:from-[#8d71ff] hover:to-[#6d52ff] border border-white/15 shadow-[0_8px_28px_rgba(124,92,255,0.45)] transition-all active:scale-95">
               <span>텔레그램으로 상담·구매하기</span>
               <svg class="w-4 h-4 text-[#00ffa3]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -1037,10 +1055,9 @@
   </div>
 
   <!-- =====================================================================
-       [3] OBS 단독 화면 미리보기 풀스크린 모달 (스튜디오 내부 테스트용)
+       [3] OBS 단독 화면 미리보기 풀스크린 모달
   ====================================================================== -->
   <div id="standalone-overlay-modal" class="hidden fixed inset-0 z-50 stage-bg-checker flex flex-col items-center justify-center p-6">
-    <!-- 상단 플로팅 종료/배경 바 -->
     <div class="fixed top-4 right-4 left-4 sm:left-auto flex flex-wrap items-center justify-end gap-2 z-50">
       <div class="flex items-center gap-1 p-1 rounded-xl bg-[#0b0e14]/85 backdrop-blur-md border border-white/15">
         <button type="button" onclick="setModalBg('checker')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer">투명 체크</button>
@@ -1057,22 +1074,317 @@
   </div>
 
   <!-- =====================================================================
-       [4] 토스트 알림 컨테이너
+       [4] PRO 해제 코드 입력 모달
+  ====================================================================== -->
+  <div id="pro-unlock-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeProModal();">
+    <div class="w-full max-w-md rounded-3xl bg-[#141923] border border-[#2c364d] p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00ffa3]/15 border border-[#00ffa3]/30 text-[#00ffa3] text-[11px] font-bold">
+            ONAIRKIT PRO LICENSE
+          </span>
+          <h3 class="text-lg font-extrabold text-white mt-2">PRO 해제 코드 입력</h3>
+        </div>
+        <button type="button" onclick="closeProModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 미인증 상태 UI -->
+      <div id="pro-modal-locked-view" class="space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          텔레그램에서 발급받은 전용 해제 코드(예: <code class="text-[#00ffa3]">ONAIR-XXXX-XXXX</code>)를 입력하면 사이트 내 모든 PRO 테마와 위젯 스타일이 즉시 잠금 해제됩니다.
+        </p>
+
+        <div class="space-y-2">
+          <input id="pro-code-input" type="text" placeholder="ONAIR-XXXX-XXXX" autocomplete="off"
+            onkeydown="if(event.key==='Enter') submitProCode();"
+            class="w-full rounded-xl bg-[#0b0e14] border border-[#2c364d] px-4 py-3 text-sm font-mono uppercase tracking-wider text-white focus:border-[#00ffa3] focus:outline-none" />
+          <p id="pro-code-error" class="hidden text-xs font-semibold text-rose-400"></p>
+        </div>
+
+        <button type="button" onclick="submitProCode()"
+          class="w-full py-3 rounded-xl text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.28)] transition-all active:scale-95 cursor-pointer">
+          PRO 잠금 해제하기
+        </button>
+
+        <div class="pt-3 border-t border-[#232b3a] flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">아직 PRO 코드가 없으신가요?</span>
+          <a href="https://t.me/LESSS11dd" target="_blank" rel="noopener noreferrer"
+            class="font-bold text-[#a78bfa] hover:text-[#c4b5fd] underline underline-offset-4">
+            텔레그램에서 구매하기 →
+          </a>
+        </div>
+      </div>
+
+      <!-- 인증 완료 상태 UI -->
+      <div id="pro-modal-unlocked-view" class="hidden space-y-4">
+        <div class="rounded-2xl bg-[#00ffa3]/10 border border-[#00ffa3]/35 p-4 space-y-1.5">
+          <div class="text-sm font-extrabold text-[#00ffa3]">✓ PRO 라이선스가 활성화되었습니다</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            모든 채팅 CSS PRO 프리셋과 OBS 위젯 PRO 스타일(홀로그램·에디토리얼)을 제한 없이 복사·적용할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="logoutProCode()"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 cursor-pointer">
+            코드 등록 해제
+          </button>
+          <button type="button" onclick="closeProModal()"
+            class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] cursor-pointer">
+            스튜디오로 돌아가기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       [5] 토스트 알림 컨테이너
   ====================================================================== -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- =====================================================================
-       [5] 메인 JavaScript 애플리케이션 로직
+       [6] 메인 JavaScript 애플리케이션 로직
   ====================================================================== -->
   <script>
+    /* =====================================================================
+       [관리자 전용] PRO 해제 코드 암호화 목록 (SHA-256 해시)
+       발급기(onairkit-keygen.html)에서 [사이트용 암호화 코드 복사]를 누른 뒤
+       아래 블록 전체를 교체해서 저장하면 20초 내 자동 반영됩니다.
+    ===================================================================== */
+    const PRO_CODE_HASHES = new Set([
+      "c77d9d08cde7216fd27106fa",
+      "a9c9621cb31a5cca545aaa15",
+      "29638fad3088639323366e0e",
+      "882a07960fb8494c7aaed37f",
+      "15200967e471a884e2d7efe7",
+      "c9f63165cd4ebd469b1dc22a",
+      "854d5d194be581c9c7a64774",
+      "686713d21cd82a16a328073f",
+      "aac88a2327d3776df1c3089c",
+      "7c0df9ed06281e49dc7a4fd7",
+      "bead9847f8939f129b4ebda6",
+      "fb1e1a9d584a476f8aa31e3f",
+      "5faf5e93e317153713f9453e",
+      "dce077a51774fb7ad3452676",
+      "6a2f3a8d82e96eac802264d9",
+      "4e35f40cb6cb9da1940ffd9f",
+      "af5365470d6b8fa2f85736ee",
+      "cf1b7804e26dee4da47da3a4",
+      "419f621577781d4ec91f8b4c",
+      "65a2a209a9d479ad3069e996",
+      "aa2d3bab61baff22d9a06102",
+      "940672869de9e12c9c3f1708",
+      "394934f45e6c97769fd9f66e",
+      "30229ec2b2e118317b87e46f",
+      "5131c793ecd9fdbcee6e5907",
+      "5654f527753314d548c18292",
+      "32e0cd59fc1b287137e19101",
+      "a778069688ddf087a5cc1b75",
+      "e8a08c55a91ebc483b527f5c",
+      "9852c32a6dfe677fbc7c67f6",
+      "3ded65df781c5a989318c264",
+      "f6377ac25d60955b10425e66",
+      "9357c778981e098da2fd3857",
+      "2a6558f580b9f47a1dd29b6d",
+      "6e7a78d30784efa700fae030",
+      "8ad3f0e182eacd26a807557c",
+      "5c3b620342169d6ccf4dcef7",
+      "dddc67f642640a45c0573d75",
+      "8d1c61d718f05a90679ea964",
+      "3dbcdd68289eafce416cd3db",
+      "3ba15268f86564bf98a894f4",
+      "00287974956248c1aa7ccaa0",
+      "3b0ea7ba828236edaa128940",
+      "64d49b26b6e20432492a4297",
+      "99bc8cebb684641f53cfe1d4",
+      "afc70ce3f84e9bb322206b16",
+      "d1576a0bb91227ed4292fec4",
+      "c109a02be89b689ae7439551",
+      "1c6c214e62a7ae77819f7a43",
+      "7f2cca84836a3188449cd397"
+    ]);
+
     (function () {
       'use strict';
 
       /* -------------------------------------------------------------------
-         상수 및 공통 유틸리티
+         PRO 라이선스 검증 유틸리티 (발급기와 동일한 SHA-256 + 솔트)
       ------------------------------------------------------------------- */
-      var TELEGRAM_URL = 'https://t.me/+_jRGhnoN5iI0YTI1';
+      var TELEGRAM_URL = 'https://t.me/LESSS11dd';
+      var PRO_HASH_SALT = 'ONAIRKIT_PRO_V1::';
+      var PRO_STORAGE_KEY = 'onairkit_pro_license_hash_v1';
+      var proUnlocked = false;
 
+      function sha256(str) {
+        var bytes = new TextEncoder().encode(str);
+        var origLen = bytes.length;
+        var paddedLen = Math.ceil((origLen + 9) / 64) * 64;
+        var buf = new Uint8Array(paddedLen);
+        buf.set(bytes);
+        buf[origLen] = 0x80;
+        var view = new DataView(buf.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(origLen / 0x20000000), false);
+        view.setUint32(paddedLen - 4, (origLen << 3) >>> 0, false);
+
+        var K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        var H = [
+          0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+          0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+        ];
+        function rotr(n, x) { return (n >>> x) | (n << (32 - x)); }
+        var w = new Int32Array(64);
+
+        for (var off = 0; off < paddedLen; off += 64) {
+          for (var i = 0; i < 16; i++) w[i] = view.getInt32(off + i * 4, false);
+          for (var j = 16; j < 64; j++) {
+            var s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+            var s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+            w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0;
+          }
+          var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+          for (var k = 0; k < 64; k++) {
+            var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            var ch = (e & f) ^ (~e & g);
+            var temp1 = (h + S1 + ch + K[k] + w[k]) | 0;
+            var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var temp2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+          }
+          H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+          H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+        }
+        return H.map(function (x) { return (x >>> 0).toString(16).padStart(8, '0'); }).join('');
+      }
+
+      function computeProHash(rawCode) {
+        return sha256(PRO_HASH_SALT + String(rawCode || '').trim().toUpperCase()).slice(0, 24);
+      }
+
+      function restoreProState() {
+        try {
+          var savedHash = localStorage.getItem(PRO_STORAGE_KEY);
+          if (savedHash && PRO_CODE_HASHES.has(savedHash)) {
+            proUnlocked = true;
+          } else {
+            proUnlocked = false;
+            if (savedHash) localStorage.removeItem(PRO_STORAGE_KEY);
+          }
+        } catch (e) {
+          proUnlocked = false;
+        }
+      }
+
+      function refreshProUI() {
+        var tierBadge = document.getElementById('header-tier-badge');
+        var headerBtn = document.getElementById('btn-header-pro-code');
+        var headerLabel = document.getElementById('btn-header-pro-label');
+        var presetCount = document.getElementById('preset-count-label');
+
+        if (proUnlocked) {
+          if (tierBadge) {
+            tierBadge.textContent = 'PRO';
+            tierBadge.className = 'px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase rounded-md bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/45';
+          }
+          if (headerBtn) {
+            headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#07130f] bg-[#00ffa3] hover:bg-[#33ffb6] shadow-[0_0_18px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer';
+          }
+          if (headerLabel) headerLabel.textContent = 'PRO 활성화됨 ✓';
+          if (presetCount) presetCount.textContent = '전체 5종 해제됨';
+        } else {
+          if (tierBadge) {
+            tierBadge.textContent = 'FREE';
+            tierBadge.className = 'px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30';
+          }
+          if (headerBtn) {
+            headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#00ffa3] bg-[#00ffa3]/10 hover:bg-[#00ffa3]/20 border border-[#00ffa3]/35 transition-all active:scale-95 cursor-pointer';
+          }
+          if (headerLabel) headerLabel.textContent = 'PRO 코드 입력';
+          if (presetCount) presetCount.textContent = '3 무료 · 2 PRO';
+        }
+
+        // 모달 내부 상태 전환
+        var lockedView = document.getElementById('pro-modal-locked-view');
+        var unlockedView = document.getElementById('pro-modal-unlocked-view');
+        if (lockedView && unlockedView) {
+          lockedView.classList.toggle('hidden', proUnlocked);
+          unlockedView.classList.toggle('hidden', !proUnlocked);
+        }
+
+        // 스튜디오 각 패널 갱신
+        renderPresetCards();
+        syncChatControlsToUI();
+        updateGeneratedCSS();
+        syncWidgetStyleButtons();
+        updateWidgetUrlField();
+      }
+
+      window.openProModal = function () {
+        var modal = document.getElementById('pro-unlock-modal');
+        var err = document.getElementById('pro-code-error');
+        var input = document.getElementById('pro-code-input');
+        if (err) err.classList.add('hidden');
+        if (input) input.value = '';
+        refreshProUI();
+        if (modal) modal.classList.remove('hidden');
+        if (!proUnlocked && input) setTimeout(function () { input.focus(); }, 60);
+      };
+
+      window.closeProModal = function () {
+        var modal = document.getElementById('pro-unlock-modal');
+        if (modal) modal.classList.add('hidden');
+      };
+
+      window.submitProCode = function () {
+        var input = document.getElementById('pro-code-input');
+        var err = document.getElementById('pro-code-error');
+        var raw = (input ? input.value : '').trim().toUpperCase();
+
+        if (!raw) {
+          err.textContent = '해제 코드를 입력해 주세요.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        var hashed = computeProHash(raw);
+        if (PRO_CODE_HASHES.has(hashed)) {
+          proUnlocked = true;
+          try { localStorage.setItem(PRO_STORAGE_KEY, hashed); } catch (e) {}
+          err.classList.add('hidden');
+          refreshProUI();
+          window.closeProModal();
+          showToast('PRO 라이선스가 활성화되었습니다! 모든 테마가 해제되었습니다.', 'success');
+        } else {
+          err.textContent = '유효하지 않거나 만료된 코드입니다. 오타가 없는지 확인해 주세요.';
+          err.classList.remove('hidden');
+        }
+      };
+
+      window.logoutProCode = function () {
+        proUnlocked = false;
+        try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (e) {}
+        refreshProUI();
+        showToast('PRO 코드 등록이 해제되었습니다.', 'success');
+      };
+
+      /* -------------------------------------------------------------------
+         공통 유틸리티
+      ------------------------------------------------------------------- */
       var FONT_MAP = {
         pretendard: {
           label: 'Pretendard',
@@ -1096,7 +1408,6 @@
         }
       };
 
-      // HEX 색상 + 0~100 투명도 -> rgba() 변환
       function hexToRgba(hex, opacityPercent) {
         var clean = (hex || '#101624').replace('#', '').trim();
         if (clean.length === 3) {
@@ -1111,7 +1422,6 @@
         return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + a.toFixed(2) + ')';
       }
 
-      // HTML 이스케이프 (XSS 방지)
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
@@ -1121,7 +1431,6 @@
           .replace(/'/g, '&#39;');
       }
 
-      // iFrame 환경에서도 안전하게 동작하는 클립보드 복사 함수
       function copyTextSafely(text, successMsg) {
         try {
           var textarea = document.createElement('textarea');
@@ -1139,9 +1448,7 @@
             showToast(successMsg || '클립보드에 복사되었습니다!', 'success');
             return;
           }
-        } catch (err) {
-          // fallback 아래 시도
-        }
+        } catch (err) {}
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -1154,7 +1461,6 @@
         }
       }
 
-      // 토스트 알림 표시
       function showToast(message, type) {
         var container = document.getElementById('toast-container');
         if (!container) return;
@@ -1316,7 +1622,6 @@
         previewBg: 'dark-game'
       };
 
-      // 현실적인 한국어 방송 채팅 샘플 풀
       var SAMPLE_CHATS = [
         { role: 'streamer', nick: '온에어방장', text: '어서오세요!! 오늘 방송 세팅 싹 갈아엎어봤습니다 ㅎㅎ 어때요?' },
         { role: 'manager', nick: '매니저_민트', text: '공지: 오늘 밤 10시부터 시청자 참여전 진행합니다! 디스코드 확인해주세요~' },
@@ -1340,6 +1645,8 @@
       /* -------------------------------------------------------------------
          TAB B : OBS 위젯 스튜디오 상태 정의
       ------------------------------------------------------------------- */
+      var PRO_WIDGET_STYLES = { hologram: true, editorial: true };
+
       var widgetState = {
         type: 'timer',
         previewBg: 'dark-game',
@@ -1428,11 +1735,16 @@
             ? (p.isPro ? 'border-[#7c5cff] bg-[#1a1830] shadow-[0_0_20px_rgba(124,92,255,0.22)]' : 'border-[#00ffa3] bg-[#112221] shadow-[0_0_20px_rgba(0,255,163,0.16)]')
             : 'border-[#232b3a] bg-[#0e131c] hover:border-slate-600';
 
-          var badgeHtml = p.isPro
-            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/45">' +
-                '<svg class="w-3 h-3 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>' +
-                'PRO</span>'
-            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>';
+          var badgeHtml;
+          if (p.isPro && proUnlocked) {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#00ffa3]/20 text-[#00ffa3] border border-[#00ffa3]/40">PRO 해제됨</span>';
+          } else if (p.isPro) {
+            badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/45">' +
+              '<svg class="w-3 h-3 text-[#00ffa3]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>' +
+              'PRO</span>';
+          } else {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/30">FREE</span>';
+          }
 
           html +=
             '<button type="button" onclick="applyChatPreset(\'' + p.id + '\')" ' +
@@ -1485,7 +1797,6 @@
         document.getElementById('ctrl-entranceAnim').checked = chatState.entranceAnim;
         document.getElementById('ctrl-showBadges').checked = chatState.showBadges;
 
-        // 플랫폼 버튼 스타일
         var btnChzzk = document.getElementById('plat-btn-chzzk');
         var btnUniv = document.getElementById('plat-btn-universal');
         var activePlatClass = 'px-3 py-2.5 rounded-xl text-xs font-extrabold border transition-all text-center cursor-pointer bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50';
@@ -1498,10 +1809,16 @@
 
         var presetObj = getPresetById(chatState.preset);
         var pill = document.getElementById('active-preset-pill');
-        pill.textContent = presetObj.name + (presetObj.isPro ? ' (PRO 미리보기)' : '');
-        pill.className = presetObj.isPro
-          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/40'
-          : 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/25';
+        if (presetObj.isPro && !proUnlocked) {
+          pill.textContent = presetObj.name + ' (PRO 미리보기)';
+          pill.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#7c5cff]/25 text-[#d4c8ff] border border-[#7c5cff]/40';
+        } else if (presetObj.isPro && proUnlocked) {
+          pill.textContent = presetObj.name + ' (PRO)';
+          pill.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#00ffa3]/20 text-[#00ffa3] border border-[#00ffa3]/35';
+        } else {
+          pill.textContent = presetObj.name;
+          pill.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00ffa3]/15 text-[#00ffa3] border border-[#00ffa3]/25';
+        }
       }
 
       window.applyChatPreset = function (presetId) {
@@ -1545,7 +1862,6 @@
         });
       };
 
-      // 역할별 인라인 SVG 배지 생성
       function getRoleBadgeHtml(role) {
         if (!chatState.showBadges || role === 'viewer') return '';
         if (role === 'streamer') {
@@ -1562,7 +1878,6 @@
         return '';
       }
 
-      // 개별 채팅 메시지 HTML 생성 (프리셋별 디테일 반영)
       function buildChatBubbleElement(msg, animate) {
         var wrapper = document.createElement('div');
         var fontSpec = FONT_MAP[chatState.font] || FONT_MAP.pretendard;
@@ -1591,7 +1906,6 @@
         wrapper.style.padding = '10px 14px';
         wrapper.style.wordBreak = 'break-word';
 
-        // 프리셋별 고유 테두리·장식 스타일
         if (chatState.preset === 'clean-glass') {
           wrapper.style.border = '1px solid ' + accentSoft;
           wrapper.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.25)';
@@ -1611,7 +1925,6 @@
           wrapper.style.padding = '11px 16px';
         }
 
-        // 닉네임 영역 구성
         var nickStyle = 'font-weight:800; color:' + chatState.nickColor + ';';
         if (chatState.preset === 'pastel-bubble') {
           nickStyle = 'font-weight:800; color:' + chatState.nickColor + '; background:' + chatState.accentColor + '; padding:2px 9px; border-radius:9999px; font-size:0.84em; display:inline-block; text-shadow:none;';
@@ -1699,7 +2012,6 @@
         }, 2800);
       }
 
-      // 실시간 OBS 사용자 지정 CSS 문자열 생성
       function generateObsCssCode() {
         var preset = getPresetById(chatState.preset);
         var fontSpec = FONT_MAP[chatState.font] || FONT_MAP.pretendard;
@@ -1725,6 +2037,8 @@
 
         var extraBorderCss = '';
         var extraNickCss = '';
+        var extraKeyframesCss = '';
+
         if (chatState.preset === 'clean-glass') {
           extraBorderCss =
             '  border: 1px solid ' + accentBorder + ' !important;\n' +
@@ -1744,17 +2058,41 @@
             '  border: 1px solid ' + hexToRgba(chatState.accentColor, 35) + ' !important;\n' +
             '  border-left: 4px solid ' + chatState.accentColor + ' !important;\n' +
             '  box-shadow: 0 0 16px ' + hexToRgba(chatState.accentColor, 20) + ' !important;\n';
-        } else {
-          // PRO 프리셋 미리보기용 마스킹 샘플 코드
+        } else if (chatState.preset === 'pro-hologram') {
           extraBorderCss =
-            '  border: 1.5px solid ' + chatState.accentColor + ' !important;\n' +
-            '  /* PRO 테마 전용 애니메이션 및 레이어 효과 포함 */\n';
+            '  border: 1.5px solid transparent !important;\n' +
+            '  background-image: linear-gradient(' + bgRgba + ', ' + bgRgba + '), linear-gradient(120deg, #00ffa3, #7c5cff, #ff6bcb, #38bdf8, #00ffa3) !important;\n' +
+            '  background-origin: border-box !important;\n' +
+            '  background-clip: padding-box, border-box !important;\n' +
+            '  background-size: 100% 100%, 300% 300% !important;\n' +
+            '  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.28), inset 0 0 16px rgba(0, 255, 163, 0.10) !important;\n';
+          extraKeyframesCss =
+            '\n/* PRO 홀로그램 오로라 테두리 애니메이션 */\n' +
+            '@keyframes onairHoloFlow {\n' +
+            '  0% { background-position: 0% 0%, 0% 50%; }\n' +
+            '  50% { background-position: 0% 0%, 100% 50%; }\n' +
+            '  100% { background-position: 0% 0%, 0% 50%; }\n' +
+            '}\n';
+        } else if (chatState.preset === 'pro-editorial') {
+          extraBorderCss =
+            '  border-top: 1px solid ' + hexToRgba(chatState.accentColor, 55) + ' !important;\n' +
+            '  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;\n' +
+            '  border-left: 2px solid ' + chatState.accentColor + ' !important;\n' +
+            '  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;\n' +
+            '  padding: 11px 16px !important;\n';
+          extraNickCss =
+            '  letter-spacing: 0.06em !important;\n' +
+            '  font-size: 0.86em !important;\n';
         }
+
+        var animList = [];
+        if (chatState.entranceAnim) animList.push('onairChatSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards');
+        if (chatState.preset === 'pro-hologram') animList.push('onairHoloFlow 5s ease infinite');
 
         var css = '';
         css += '/* ==================================================\n';
         css += '   온에어킷 (ONAIRKIT) — OBS 사용자 지정 CSS\n';
-        css += '   테마: ' + preset.name + ' | 대상: ' + (isChzzk ? '치지직 (CHZZK)' : '범용 OBS') + '\n';
+        css += '   테마: ' + preset.name + (preset.isPro ? ' [PRO]' : '') + ' | 대상: ' + (isChzzk ? '치지직 (CHZZK)' : '범용 OBS') + '\n';
         css += '================================================== */\n\n';
 
         css += '@import url("' + fontSpec.importUrl + '");\n\n';
@@ -1799,8 +2137,8 @@
           css += '  text-shadow: none !important;\n';
         }
         css += extraBorderCss;
-        if (chatState.entranceAnim) {
-          css += '  animation: onairChatSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;\n';
+        if (animList.length > 0) {
+          css += '  animation: ' + animList.join(', ') + ' !important;\n';
         }
         css += '}\n\n';
 
@@ -1839,6 +2177,7 @@
           css += '  100% { opacity: 1; transform: translateY(0) scale(1); }\n';
           css += '}\n';
         }
+        css += extraKeyframesCss;
 
         return css;
       }
@@ -1848,26 +2187,29 @@
         var codeBox = document.getElementById('css-output-box');
         var overlay = document.getElementById('pro-lock-overlay');
         var copyBtn = document.getElementById('btn-copy-css');
+        var isLocked = preset.isPro && !proUnlocked;
 
         codeBox.textContent = generateObsCssCode();
 
-        if (preset.isPro) {
+        if (isLocked) {
           codeBox.classList.add('pro-code-blur');
           overlay.classList.remove('hidden');
-          copyBtn.disabled = true;
-          copyBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#232b3a] text-slate-500 cursor-not-allowed';
+          copyBtn.disabled = false;
+          copyBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#7c5cff] text-white hover:bg-[#8d71ff] transition-all cursor-pointer';
+          copyBtn.querySelector('span').textContent = 'PRO 코드 입력 후 복사';
         } else {
           codeBox.classList.remove('pro-code-blur');
           overlay.classList.add('hidden');
           copyBtn.disabled = false;
           copyBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer';
+          copyBtn.querySelector('span').textContent = 'CSS 코드 1클릭 복사';
         }
       }
 
       window.copyGeneratedCSS = function () {
         var preset = getPresetById(chatState.preset);
-        if (preset.isPro) {
-          showToast('PRO 테마는 텔레그램 문의 후 이용 가능합니다.', 'error');
+        if (preset.isPro && !proUnlocked) {
+          window.openProModal();
           return;
         }
         copyTextSafely(generateObsCssCode(), 'OBS CSS 코드가 클립보드에 복사되었습니다!');
@@ -1878,8 +2220,25 @@
       ------------------------------------------------------------------- */
       function getWidgetShellStyle(visualStyle, accentColor, opacityPct) {
         var op = opacityPct != null ? opacityPct : 82;
+        if (visualStyle === 'hologram') {
+          return {
+            extraClass: 'widget-pro-hologram',
+            box: 'backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);',
+            subColor: '#c4b5fd',
+            trackBg: 'rgba(255,255,255,0.12)'
+          };
+        }
+        if (visualStyle === 'editorial') {
+          return {
+            extraClass: '',
+            box: 'background:' + hexToRgba('#0e1017', Math.max(op, 86)) + '; border:1px solid ' + hexToRgba('#f5d08a', 45) + '; border-left:3px solid #f5d08a; box-shadow:0 18px 44px rgba(0,0,0,0.52); border-radius:8px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#f8fafc;',
+            subColor: '#d4c39d',
+            trackBg: 'rgba(245,208,138,0.14)'
+          };
+        }
         if (visualStyle === 'neon') {
           return {
+            extraClass: '',
             box: 'background:' + hexToRgba('#080c16', Math.max(op, 86)) + '; border:1.5px solid ' + accentColor + '; box-shadow:0 0 26px ' + hexToRgba(accentColor, 28) + ', inset 0 0 18px ' + hexToRgba(accentColor, 10) + '; border-radius:10px; color:#f1f7ff;',
             subColor: '#9fb2cc',
             trackBg: 'rgba(255,255,255,0.08)'
@@ -1887,13 +2246,14 @@
         }
         if (visualStyle === 'pastel') {
           return {
+            extraClass: '',
             box: 'background:' + hexToRgba('#fff7fb', Math.max(op, 92)) + '; border:2px solid ' + accentColor + '; box-shadow:0 12px 32px ' + hexToRgba(accentColor, 24) + '; border-radius:24px; color:#312036;',
             subColor: '#6d5473',
             trackBg: 'rgba(49,32,54,0.10)'
           };
         }
-        // 기본 glass
         return {
+          extraClass: '',
           box: 'background:' + hexToRgba('#101624', op) + '; border:1px solid rgba(255,255,255,0.14); box-shadow:0 16px 40px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.08); border-radius:20px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#f8fafc;',
           subColor: '#94a3b8',
           trackBg: 'rgba(255,255,255,0.10)'
@@ -1913,11 +2273,11 @@
         return mm + ':' + rr;
       }
 
-      // 공용 위젯 HTML 빌드 함수
       function buildWidgetHTML(type, cfg, timerSecRemaining) {
-        var theme = getWidgetShellStyle(cfg.style, cfg.accent, cfg.bgOpacity);
+        var effectiveAccent = cfg.style === 'editorial' ? '#f5d08a' : cfg.accent;
+        var theme = getWidgetShellStyle(cfg.style, effectiveAccent, cfg.bgOpacity);
+        var extraCls = theme.extraClass ? (' ' + theme.extraClass) : '';
 
-        // 1) 방송 대기 타이머
         if (type === 'timer') {
           var totalSec = Math.max(1, (Number(cfg.minutes) || 10) * 60);
           var rem = Math.max(0, timerSecRemaining);
@@ -1926,24 +2286,23 @@
           var numSize = Math.max(32, Math.min(96, Number(cfg.fontSize) || 64));
 
           return (
-            '<div class="w-full max-w-[700px] px-7 py-6 sm:px-9 sm:py-7 text-center transition-all" style="' + theme.box + '">' +
-              '<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide mb-3" style="background:' + hexToRgba(cfg.accent, 18) + '; color:' + cfg.accent + '; border:1px solid ' + hexToRgba(cfg.accent, 35) + ';">' +
-                '<span class="w-2 h-2 rounded-full live-dot" style="background:' + cfg.accent + ';"></span>' +
+            '<div class="w-full max-w-[700px] px-7 py-6 sm:px-9 sm:py-7 text-center transition-all' + extraCls + '" style="' + theme.box + '">' +
+              '<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide mb-3" style="background:' + hexToRgba(effectiveAccent, 18) + '; color:' + effectiveAccent + '; border:1px solid ' + hexToRgba(effectiveAccent, 35) + ';">' +
+                '<span class="w-2 h-2 rounded-full live-dot" style="background:' + effectiveAccent + ';"></span>' +
                 '<span>' + escapeHtml(cfg.title || '방송 시작까지') + '</span>' +
               '</div>' +
               (finished
-                ? '<div class="font-extrabold tracking-tight py-2 leading-tight" style="font-size:' + Math.round(numSize * 0.52) + 'px; color:' + cfg.accent + '; text-shadow:0 0 24px ' + hexToRgba(cfg.accent, 45) + ';">' + escapeHtml(cfg.finishText || 'ON AIR · 지금 바로 시작합니다!') + '</div>'
-                : '<div class="font-mono font-extrabold tracking-tight leading-none my-1" style="font-size:' + numSize + 'px; text-shadow:0 0 28px ' + hexToRgba(cfg.accent, 35) + ';">' + formatSeconds(rem) + '</div>'
+                ? '<div class="font-extrabold tracking-tight py-2 leading-tight" style="font-size:' + Math.round(numSize * 0.52) + 'px; color:' + effectiveAccent + '; text-shadow:0 0 24px ' + hexToRgba(effectiveAccent, 45) + ';">' + escapeHtml(cfg.finishText || 'ON AIR · 지금 바로 시작합니다!') + '</div>'
+                : '<div class="font-mono font-extrabold tracking-tight leading-none my-1" style="font-size:' + numSize + 'px; text-shadow:0 0 28px ' + hexToRgba(effectiveAccent, 35) + ';">' + formatSeconds(rem) + '</div>'
               ) +
               '<p class="text-xs sm:text-sm font-medium mt-3" style="color:' + theme.subColor + ';">' + escapeHtml(cfg.subtitle || '') + '</p>' +
               '<div class="w-full h-2 rounded-full overflow-hidden mt-5" style="background:' + theme.trackBg + ';">' +
-                '<div class="h-full rounded-full transition-all duration-700" style="width:' + pct.toFixed(2) + '%; background:' + cfg.accent + '; box-shadow:0 0 14px ' + hexToRgba(cfg.accent, 60) + ';"></div>' +
+                '<div class="h-full rounded-full transition-all duration-700" style="width:' + pct.toFixed(2) + '%; background:' + (cfg.style === 'hologram' ? 'linear-gradient(90deg, #00ffa3, #7c5cff, #ff6bcb)' : effectiveAccent) + '; box-shadow:0 0 14px ' + hexToRgba(effectiveAccent, 60) + ';"></div>' +
               '</div>' +
             '</div>'
           );
         }
 
-        // 2) 공지 티커 바
         if (type === 'notice') {
           var rawItems = String(cfg.text || '공지 내용을 입력하세요').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
           if (rawItems.length === 0) rawItems = ['공지 내용을 입력해 주세요'];
@@ -1951,17 +2310,18 @@
           var chunkHtml = rawItems.map(function (item) {
             return '<span class="inline-flex items-center gap-4 px-5 text-sm sm:text-base font-bold whitespace-nowrap">' +
               '<span>' + escapeHtml(item) + '</span>' +
-              '<span class="w-1.5 h-1.5 rounded-full opacity-75" style="background:' + cfg.accent + ';"></span>' +
+              '<span class="w-1.5 h-1.5 rounded-full opacity-75" style="background:' + effectiveAccent + ';"></span>' +
             '</span>';
           }).join('');
 
           var duration = Math.max(6, Math.min(60, Number(cfg.speed) || 22));
           var isPastel = cfg.style === 'pastel';
           var badgeTextColor = isPastel ? '#ffffff' : '#090d14';
+          var badgeBg = cfg.style === 'hologram' ? 'linear-gradient(120deg, #00ffa3, #7c5cff)' : effectiveAccent;
 
           return (
-            '<div class="w-full max-w-[960px] flex items-center overflow-hidden p-2 sm:p-2.5" style="' + theme.box + '">' +
-              '<div class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold tracking-wider uppercase z-10 shadow-md" style="background:' + cfg.accent + '; color:' + badgeTextColor + ';">' +
+            '<div class="w-full max-w-[960px] flex items-center overflow-hidden p-2 sm:p-2.5' + extraCls + '" style="' + theme.box + '">' +
+              '<div class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold tracking-wider uppercase z-10 shadow-md" style="background:' + badgeBg + '; color:' + badgeTextColor + ';">' +
                 '<span class="w-2 h-2 rounded-full live-dot" style="background:' + badgeTextColor + ';"></span>' +
                 '<span>' + escapeHtml(cfg.badge || 'NOTICE') + '</span>' +
               '</div>' +
@@ -1975,33 +2335,35 @@
           );
         }
 
-        // 3) 목표 게이지
         var current = Math.max(0, Number(cfg.current) || 0);
         var target = Math.max(1, Number(cfg.target) || 100);
         var pctRaw = Math.round((current / target) * 100);
         var pctBar = Math.min(100, (current / target) * 100);
         var isReached = current >= target;
         var unit = cfg.unit != null ? cfg.unit : '명';
+        var barBg = cfg.style === 'hologram'
+          ? 'linear-gradient(90deg, #00ffa3, #7c5cff, #ff6bcb)'
+          : 'linear-gradient(90deg, ' + effectiveAccent + ', ' + hexToRgba(effectiveAccent, 80) + ')';
 
         return (
-          '<div class="w-full max-w-[640px] px-6 py-5 sm:px-7 sm:py-6" style="' + theme.box + '">' +
+          '<div class="w-full max-w-[640px] px-6 py-5 sm:px-7 sm:py-6' + extraCls + '" style="' + theme.box + '">' +
             '<div class="flex items-end justify-between gap-3 mb-3">' +
               '<div>' +
                 '<div class="flex items-center gap-2">' +
                   '<span class="text-sm sm:text-base font-extrabold tracking-tight">' + escapeHtml(cfg.title || '오늘의 목표') + '</span>' +
                   (isReached
-                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase" style="background:' + cfg.accent + '; color:#07130f;">달성 완료!</span>'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase" style="background:' + effectiveAccent + '; color:#07130f;">달성 완료!</span>'
                     : '') +
                 '</div>' +
               '</div>' +
               '<div class="flex items-baseline gap-1.5 font-mono">' +
-                '<span class="text-xl sm:text-2xl font-extrabold" style="color:' + cfg.accent + ';">' + current.toLocaleString() + '</span>' +
+                '<span class="text-xl sm:text-2xl font-extrabold" style="color:' + effectiveAccent + ';">' + current.toLocaleString() + '</span>' +
                 '<span class="text-xs sm:text-sm font-semibold" style="color:' + theme.subColor + ';">/ ' + target.toLocaleString() + escapeHtml(unit) + '</span>' +
-                '<span class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-extrabold" style="background:' + hexToRgba(cfg.accent, 18) + '; color:' + cfg.accent + ';">' + pctRaw + '%</span>' +
+                '<span class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-extrabold" style="background:' + hexToRgba(effectiveAccent, 18) + '; color:' + effectiveAccent + ';">' + pctRaw + '%</span>' +
               '</div>' +
             '</div>' +
             '<div class="w-full h-6 rounded-full overflow-hidden p-1" style="background:' + theme.trackBg + ';">' +
-              '<div class="h-full rounded-full transition-all duration-500 ' + (cfg.shimmer ? 'goal-shimmer-bar' : '') + '" style="width:' + pctBar.toFixed(2) + '%; background:linear-gradient(90deg, ' + cfg.accent + ', ' + hexToRgba(cfg.accent, 80) + '); box-shadow:0 0 18px ' + hexToRgba(cfg.accent, 55) + ';"></div>' +
+              '<div class="h-full rounded-full transition-all duration-500 ' + (cfg.shimmer ? 'goal-shimmer-bar' : '') + '" style="width:' + pctBar.toFixed(2) + '%; background:' + barBg + '; box-shadow:0 0 18px ' + hexToRgba(effectiveAccent, 55) + ';"></div>' +
             '</div>' +
           '</div>'
         );
@@ -2010,6 +2372,11 @@
       /* -------------------------------------------------------------------
          TAB B 컨트롤 및 상태 동기화
       ------------------------------------------------------------------- */
+      function isCurrentWidgetStyleLocked() {
+        var curStyle = widgetState[widgetState.type].style;
+        return Boolean(PRO_WIDGET_STYLES[curStyle]) && !proUnlocked;
+      }
+
       window.setWidgetType = function (type) {
         widgetState.type = type;
 
@@ -2050,17 +2417,28 @@
           var wType = pair[0];
           var styleName = pair[1];
           var isSel = widgetState[wType] && widgetState[wType].style === styleName;
-          btn.className = 'wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ' +
-            (isSel
-              ? 'bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50'
-              : 'bg-[#0b0e14] text-slate-400 border-[#232b3a] hover:text-white');
+          var isProStyle = Boolean(PRO_WIDGET_STYLES[styleName]);
+
+          if (isSel) {
+            btn.className = 'wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ' +
+              (isProStyle && !proUnlocked
+                ? 'bg-[#7c5cff]/20 text-[#d4c8ff] border-[#7c5cff]'
+                : 'bg-[#00ffa3]/15 text-[#00ffa3] border-[#00ffa3]/50');
+          } else {
+            btn.className = 'wstyle-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-[#0b0e14] text-slate-400 border-[#232b3a] hover:text-white';
+          }
+
+          var tag = btn.querySelector('.wpro-tag');
+          if (tag) {
+            tag.className = 'wpro-tag ml-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold ' +
+              (proUnlocked ? 'bg-[#00ffa3]/20 text-[#00ffa3]' : 'bg-[#7c5cff]/25 text-[#c4b5fd]');
+          }
         });
       }
 
       window.updateWidgetProp = function (wType, prop, value) {
         widgetState[wType][prop] = value;
 
-        // UI 라벨 동기화
         if (wType === 'timer') {
           if (prop === 'minutes') document.getElementById('val-wt-minutes').textContent = value + '분';
           if (prop === 'fontSize') document.getElementById('val-wt-fontSize').textContent = value + 'px';
@@ -2107,14 +2485,12 @@
         var html = buildWidgetHTML(t, widgetState[t], previewTimerRemaining);
         mount.innerHTML = html;
 
-        // 단독 모달이 열려 있으면 동시 갱신
         var modal = document.getElementById('standalone-overlay-modal');
         if (modal && !modal.classList.contains('hidden')) {
           document.getElementById('standalone-modal-mount').innerHTML = html;
         }
       }
 
-      // 프리뷰 타이머 인터벌 제어
       function startPreviewTimerLoop() {
         if (previewTimerInterval) clearInterval(previewTimerInterval);
         previewTimerInterval = setInterval(function () {
@@ -2144,7 +2520,6 @@
         renderWidgetPreview();
       };
 
-      // OBS 브라우저 소스용 URL 생성
       function buildObsWidgetUrl() {
         var params = new URLSearchParams();
         var t = widgetState.type;
@@ -2189,14 +2564,36 @@
 
       function updateWidgetUrlField() {
         var input = document.getElementById('widget-obs-url');
-        if (input) input.value = buildObsWidgetUrl();
+        var lockBar = document.getElementById('widget-pro-lock-bar');
+        var copyBtn = document.getElementById('btn-copy-widget-url');
+        var copyLabel = document.getElementById('btn-copy-widget-label');
+        if (!input) return;
+
+        if (isCurrentWidgetStyleLocked()) {
+          input.value = '🔒 PRO 코드 입력 시 전용 OBS 브라우저 소스 URL이 표시됩니다';
+          if (lockBar) lockBar.classList.remove('hidden');
+          if (copyBtn) {
+            copyBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#7c5cff] text-white hover:bg-[#8d71ff] transition-all active:scale-95 cursor-pointer';
+          }
+          if (copyLabel) copyLabel.textContent = 'PRO 코드 입력 후 복사';
+        } else {
+          input.value = buildObsWidgetUrl();
+          if (lockBar) lockBar.classList.add('hidden');
+          if (copyBtn) {
+            copyBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00ffa3] text-[#07130f] hover:bg-[#33ffb6] shadow-[0_0_20px_rgba(0,255,163,0.3)] transition-all active:scale-95 cursor-pointer';
+          }
+          if (copyLabel) copyLabel.textContent = 'OBS 브라우저 URL 복사';
+        }
       }
 
       window.copyWidgetUrl = function () {
+        if (isCurrentWidgetStyleLocked()) {
+          window.openProModal();
+          return;
+        }
         copyTextSafely(buildObsWidgetUrl(), 'OBS 브라우저 소스 URL이 복사되었습니다!');
       };
 
-      // 풀스크린 OBS 단독 화면 미리보기 모달
       window.openStandaloneOverlayModal = function () {
         var modal = document.getElementById('standalone-overlay-modal');
         modal.classList.remove('hidden');
@@ -2216,6 +2613,7 @@
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           window.closeStandaloneOverlayModal();
+          window.closeProModal();
         }
       });
 
@@ -2287,13 +2685,13 @@
           }
         } catch (e) {}
 
-        // 스튜디오 모드 초기화
+        restoreProState();
+
         window.switchMainTab('chat');
         renderPresetCards();
         syncChatControlsToUI();
         window.setChatPreviewBg('dark-game');
 
-        // 초기 샘플 채팅 5개 채우기
         for (var i = 0; i < 5; i++) {
           var sample = SAMPLE_CHATS[sampleCursor % SAMPLE_CHATS.length];
           sampleCursor++;
@@ -2303,10 +2701,11 @@
         updateGeneratedCSS();
         startAutoChatLoop();
 
-        // 탭 B 위젯 초기화
         window.setWidgetType('timer');
         window.setWidgetPreviewBg('dark-game');
         startPreviewTimerLoop();
+
+        refreshProUI();
       }
 
       if (document.readyState === 'loading') {
